@@ -3,6 +3,7 @@ package net.hawkelele.quickinfopanel;
 import net.hawkelele.quickinfopanel.registry.HudRegistry;
 import net.hawkelele.quickinfopanel.registry.CommandsRegistry;
 import net.hawkelele.quickinfopanel.registry.KeybindsRegistry;
+import net.hawkelele.quickinfopanel.registry.WaypointsRegistry;
 //? if fabric {
 import net.fabricmc.api.ModInitializer;
 //?} else {
@@ -13,11 +14,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
-//? if >=1.21 {
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-//?} else {
-/^import net.hawkelele.quickinfopanel.config.QuickInfoPanelConfigScreen;
-^///?}
+import net.hawkelele.quickinfopanel.config.QuickInfoPanelConfigScreen;
 //? if >=1.20.5 {
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 //?} else {
@@ -49,12 +46,9 @@ public class QuickInfoPanel {
         //?} else {
         /^ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ConfigStore.spec());
         ^///?}
-        //? if >=1.21 {
-        modContainer.registerExtensionPoint(IConfigScreenFactory.class, (mc, parent) -> new ConfigurationScreen(modContainer, parent));
-        //?} else if >=1.20.5 {
-        /^// NeoForge's own config screen arrives in 1.21
+        //? if >=1.20.5 {
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, (mc, parent) -> new QuickInfoPanelConfigScreen(parent));
-        ^///?} else {
+        //?} else {
         /^ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new QuickInfoPanelConfigScreen(parent)));
         ^///?}
         modBus.addListener(this::onConfigEvent);
@@ -70,6 +64,7 @@ public class QuickInfoPanel {
 
     private static void init() {
         HudRegistry.registerHud();
+        WaypointsRegistry.registerWaypointsRefreshCallback();
 
         KeybindsRegistry.registerKeybinds();
         CommandsRegistry.registerCommands();

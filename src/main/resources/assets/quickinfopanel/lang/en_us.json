@@ -11,6 +11,8 @@
   "settings.quickinfopanel.enable-alt-info.description": "Display extra information above the main coordinates",
   "settings.quickinfopanel.compass-axis": "Show facing axis on compass",
   "settings.quickinfopanel.compass-axis.description": "Show which axis you face next to the compass letter, e.g. N (Z-)",
+  "settings.quickinfopanel.waypoints": "Show waypoints on locator bar",
+  "settings.quickinfopanel.waypoints.description": "Show your waypoints on the locator bar",
   "position.quickinfopanel.label": "Position",
   "position.quickinfopanel.default": "Default",
   "position.quickinfopanel.top-left": "Top Left",

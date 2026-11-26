@@ -96,6 +96,7 @@ public class ConfigStore {
         private final ModConfigSpec.ConfigValue<Boolean> displaySecondaryPanel;
         private final ModConfigSpec.EnumValue<NeoForgeLayoutPreset> layout;
         private final ModConfigSpec.ConfigValue<Boolean> showCompassAxis;
+        private final ModConfigSpec.ConfigValue<Boolean> enableWaypoints;
         private final ModConfigSpec.ConfigValue<Boolean> debugBounds;
         private final ModConfigSpec.ConfigValue<Boolean> coordinates;
         private final ModConfigSpec.ConfigValue<Boolean> compass;
@@ -117,6 +118,13 @@ public class ConfigStore {
             showCompassAxis = builder.comment("Show which axis you face next to the compass letter, e.g. N (Z-)")
                     .translation("settings." + Constants.MOD_ID + ".compass-axis")
                     .define("showCompassAxis", false);
+            //? if >=1.21.6 {
+            enableWaypoints = builder.comment("Show your waypoints on the locator bar")
+                    .translation("settings." + Constants.MOD_ID + ".waypoints")
+                    .define("enableWaypoints", true);
+            //?} else {
+            /^enableWaypoints = builder.define("enableWaypoints", true);
+            ^///?}
 
             if (Config.isSingleElementHidingEnabled()) {
                 builder.push("panels");
@@ -163,6 +171,7 @@ public class ConfigStore {
             config.displaySecondaryPanel = displaySecondaryPanel.get();
             config.layout = layout.get().preset.id();
             config.showCompassAxis = showCompassAxis.get();
+            config.enableWaypoints = enableWaypoints.get();
             config.debugBounds = debugBounds.get();
             if (Config.isSingleElementHidingEnabled()) {
                 config.panels.put("coordinates", coordinates.get());
@@ -180,6 +189,7 @@ public class ConfigStore {
             displaySecondaryPanel.set(config.displaySecondaryPanel);
             layout.set(NeoForgeLayoutPreset.fromPreset(LayoutPreset.fromId(config.layout)));
             showCompassAxis.set(config.showCompassAxis);
+            enableWaypoints.set(config.enableWaypoints);
             debugBounds.set(config.debugBounds);
             if (Config.isSingleElementHidingEnabled()) {
                 coordinates.set(config.panels.getOrDefault("coordinates", true));

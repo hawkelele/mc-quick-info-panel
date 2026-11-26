@@ -1,5 +1,7 @@
 package net.hawkelele.quickinfopanel.config;
 
+import net.hawkelele.quickinfopanel.waypoints.Waypoints;
+import net.minecraft.client.Minecraft;
 
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -15,6 +17,7 @@ public class Config {
     public String layout = "default";
     public Map<String, Boolean> panels = defaultPanels();
     public boolean showCompassAxis = false;
+    public boolean enableWaypoints = true;
     public boolean debugBounds = false;
 
     private static Config latestConfig;
@@ -30,6 +33,7 @@ public class Config {
         Config current = read();
         latestConfig = normalize(change.apply(current));
         ConfigStore.save(latestConfig);
+        refreshWaypoints();
     }
 
     public static void write(Config config) throws IOException {
@@ -38,6 +42,7 @@ public class Config {
 
     public static void refresh(Config config) {
         latestConfig = normalize(config);
+        refreshWaypoints();
     }
 
     public static boolean isSingleElementHidingEnabled() {
@@ -46,6 +51,13 @@ public class Config {
 
     public static boolean isPanelEnabled(String key) {
         return !isSingleElementHidingEnabled() || read().panels.getOrDefault(key, true);
+    }
+
+    private static void refreshWaypoints() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft != null) {
+            minecraft.execute(() -> Waypoints.refresh(minecraft));
+        }
     }
 
     private static Config normalize(Config config) {

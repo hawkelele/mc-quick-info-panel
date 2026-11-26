@@ -11,6 +11,8 @@
   "settings.quickinfopanel.enable-alt-info.description": "Visualizza informazioni extra sopra le coordinate principali",
   "settings.quickinfopanel.compass-axis": "Mostra asse sulla bussola",
   "settings.quickinfopanel.compass-axis.description": "Mostra l'asse verso cui guardi accanto alla lettera della bussola, es. N (Z-)",
+  "settings.quickinfopanel.waypoints": "Mostra waypoint sulla barra di localizzazione",
+  "settings.quickinfopanel.waypoints.description": "Mostra i tuoi waypoint sulla barra di localizzazione",
   "position.quickinfopanel.label": "Posizione",
   "position.quickinfopanel.default": "Predefinita",
   "position.quickinfopanel.top-left": "In alto a sinistra",

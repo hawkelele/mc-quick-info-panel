@@ -1,8 +1,5 @@
 package net.hawkelele.quickinfopanel.config;
 
-// A vanilla screen: ModMenu opens it on Fabric, and NeoForge uses it before its own
-// config screen exists (1.21)
-//? if fabric || <1.21 {
 import net.hawkelele.quickinfopanel.Constants;
 import net.hawkelele.quickinfopanel.Platform;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -188,6 +185,10 @@ public class QuickInfoPanelConfigScreen extends Screen {
                     .build());
             rows.addChild(toggleButton(SETTINGS + "compass-axis", SETTINGS + "compass-axis.description",
                     () -> config.showCompassAxis, value -> config.showCompassAxis = value));
+            //? if >=1.21.6 {
+            rows.addChild(toggleButton(SETTINGS + "waypoints", SETTINGS + "waypoints.description",
+                    () -> config.enableWaypoints, value -> config.enableWaypoints = value));
+            //?}
             if (Platform.isDevelopmentEnvironment()) {
                 rows.addChild(toggleButton(SETTINGS + "debug", SETTINGS + "debug.description",
                         () -> config.debugBounds, value -> config.debugBounds = value));
@@ -241,9 +242,9 @@ public class QuickInfoPanelConfigScreen extends Screen {
         copy.displaySecondaryPanel = source.displaySecondaryPanel;
         copy.layout = source.layout;
         copy.showCompassAxis = source.showCompassAxis;
+        copy.enableWaypoints = source.enableWaypoints;
         copy.debugBounds = source.debugBounds;
         copy.panels = new LinkedHashMap<>(source.panels);
         return copy;
     }
 }
-//?}

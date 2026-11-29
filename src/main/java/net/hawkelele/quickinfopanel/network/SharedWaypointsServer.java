@@ -35,9 +35,9 @@ public class SharedWaypointsServer {
     private static Path checkedFile;
     private static long checkedTime = -1;
     private static String fileJson = NONE;
+
     private static final Map<String, String> GUESTS = new LinkedHashMap<>();
 
-    // Rereads the file only when it changed, and sends at most once a second
     public static void tick(MinecraftServer server) {
         if (++ticks < CHECK_TICKS && !checkNow) {
             return;

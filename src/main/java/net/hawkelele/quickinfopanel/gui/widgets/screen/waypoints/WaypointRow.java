@@ -1,4 +1,4 @@
-package net.hawkelele.quickinfopanel.config.widgets.waypoints;
+package net.hawkelele.quickinfopanel.gui.widgets.screen.waypoints;
 
 //? if >=1.21.6 {
 import net.hawkelele.quickinfopanel.Constants;
@@ -28,7 +28,7 @@ import net.minecraft.world.item.Items;
 
 import java.util.List;
 
-import static net.hawkelele.quickinfopanel.config.widgets.waypoints.WaypointList.WAYPOINTS;
+import static net.hawkelele.quickinfopanel.gui.widgets.screen.waypoints.WaypointList.WAYPOINTS;
 
 // One waypoint: editable for the player's own, read-only (only show/hide) for shared ones
 public class WaypointRow extends WaypointList.Entry {

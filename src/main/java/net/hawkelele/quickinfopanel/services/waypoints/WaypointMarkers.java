@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-// What the locator bar shows, rebuilt when waypoints or the dimension change
 public class WaypointMarkers {
     private static final int CONVERTED_ALPHA = 0x50;
     private static final PlayerDimensionProvider dimensionProvider = new PlayerDimensionProvider();
@@ -47,7 +46,7 @@ public class WaypointMarkers {
     private static void addMarkers(Minecraft minecraft) {
         List<Waypoint> waypoints = WaypointStore.load(minecraft);
         waypoints.addAll(SharedWaypointsClient.received());
-        // Waypoints of the current dimension get the slots first, converted ones fill the rest
+
         boolean[] passes = Config.read().showConvertedWaypoints ? new boolean[]{false, true} : new boolean[]{false};
         for (boolean converted : passes) {
             for (Waypoint waypoint : waypoints) {

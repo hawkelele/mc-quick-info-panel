@@ -38,7 +38,6 @@ public class WaypointColors {
         return dye != null ? PALETTE.get(dye.ordinal()) : null;
     }
 
-    // Waypoints without a color get a stable one from their id
     public static int argb(Waypoint waypoint) {
         String hex = hex(waypoint.color);
         if (hex != null) {

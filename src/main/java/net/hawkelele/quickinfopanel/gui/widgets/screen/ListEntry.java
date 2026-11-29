@@ -1,4 +1,4 @@
-package net.hawkelele.quickinfopanel.config.widgets;
+package net.hawkelele.quickinfopanel.gui.widgets.screen;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;

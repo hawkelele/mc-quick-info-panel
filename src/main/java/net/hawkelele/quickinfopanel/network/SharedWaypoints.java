@@ -11,9 +11,10 @@ import java.util.List;
 
 public class SharedWaypoints {
     public static final String NONE = "[]";
-    public static final int MAX_LENGTH = 1 << 20;
-    // Owner of the server's or the LAN host's waypoints
     public static final String HOST = "";
+
+    // All limits here are to avoid hitting the 1MB packet size limit unexpectedly
+    public static final int MAX_LENGTH = 1 << 20;
     private static final int MAX_WAYPOINTS = 200;
     private static final int MAX_NAME_LENGTH = 64;
 

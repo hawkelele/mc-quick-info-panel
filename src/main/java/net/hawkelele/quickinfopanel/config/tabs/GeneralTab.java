@@ -28,7 +28,9 @@ public class GeneralTab extends SettingsTab {
                                 () -> config.showCompassAxis, value -> config.showCompassAxis = value),
                         () -> mainPanelShown() && config.panels.getOrDefault("compass", true)));
         //? if >=1.21.6 {
-        list.option(Component.translatable(SETTINGS + "waypoints"), enabledWhen(toggle(SETTINGS + "waypoints.description",
+
+        list.section(Component.translatable(SETTINGS + "section.waypoints"))
+                .option(Component.translatable(SETTINGS + "waypoints"), enabledWhen(toggle(SETTINGS + "waypoints.description",
                         () -> config.enableWaypoints, value -> config.enableWaypoints = value), this::mainPanelShown))
                 .option(Component.translatable(SETTINGS + "converted-waypoints"), enabledWhen(toggle(SETTINGS + "converted-waypoints.description",
                                 () -> config.showConvertedWaypoints, value -> config.showConvertedWaypoints = value),

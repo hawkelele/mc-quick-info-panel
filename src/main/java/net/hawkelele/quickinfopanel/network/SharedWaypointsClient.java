@@ -33,7 +33,6 @@ public class SharedWaypointsClient {
         RECEIVED.clear();
         try {
             for (Map.Entry<String, JsonElement> entry : JsonParser.parseString(json).getAsJsonObject().entrySet()) {
-                // The LAN host already sees their own as their own
                 if (host && entry.getKey().equals(HOST)) {
                     continue;
                 }

@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-// Shows the markers on the vanilla locator bar, which only exists from 1.21.6
 public class LocatorBarWaypoints {
     private static final ResourceKey<WaypointStyleAsset> STYLE = ResourceKey.create(WaypointStyleAssets.ROOT_ID, Constants.id("banner"));
     private static final List<TrackedWaypoint> TRACKED = new ArrayList<>();

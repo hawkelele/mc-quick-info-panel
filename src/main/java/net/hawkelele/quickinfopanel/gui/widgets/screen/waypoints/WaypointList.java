@@ -1,9 +1,9 @@
-package net.hawkelele.quickinfopanel.config.widgets.waypoints;
+package net.hawkelele.quickinfopanel.gui.widgets.screen.waypoints;
 
 //? if >=1.21.6 {
 import net.hawkelele.quickinfopanel.Constants;
 import net.hawkelele.quickinfopanel.config.Config;
-import net.hawkelele.quickinfopanel.config.widgets.ListEntry;
+import net.hawkelele.quickinfopanel.gui.widgets.screen.ListEntry;
 import net.hawkelele.quickinfopanel.data.Waypoint;
 import net.hawkelele.quickinfopanel.gui.Graphics;
 import net.hawkelele.quickinfopanel.network.SharedWaypointsClient;

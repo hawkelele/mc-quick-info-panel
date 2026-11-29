@@ -1,7 +1,7 @@
 package net.hawkelele.quickinfopanel.config.tabs;
 
 import net.hawkelele.quickinfopanel.Constants;
-import net.hawkelele.quickinfopanel.config.widgets.SettingsList;
+import net.hawkelele.quickinfopanel.gui.widgets.screen.SettingsList;
 import net.hawkelele.quickinfopanel.gui.Graphics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;

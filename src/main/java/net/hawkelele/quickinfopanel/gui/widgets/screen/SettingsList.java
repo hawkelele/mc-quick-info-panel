@@ -1,4 +1,4 @@
-package net.hawkelele.quickinfopanel.config.widgets;
+package net.hawkelele.quickinfopanel.gui.widgets.screen;
 
 import net.hawkelele.quickinfopanel.gui.Graphics;
 import net.minecraft.ChatFormatting;

@@ -4,7 +4,7 @@ package net.hawkelele.quickinfopanel.config.tabs;
 import net.hawkelele.quickinfopanel.Constants;
 import net.hawkelele.quickinfopanel.config.utils.FilePicker;
 import net.hawkelele.quickinfopanel.config.utils.ScreenUtils;
-import net.hawkelele.quickinfopanel.config.widgets.waypoints.WaypointList;
+import net.hawkelele.quickinfopanel.gui.widgets.screen.waypoints.WaypointList;
 import net.hawkelele.quickinfopanel.data.Waypoint;
 import net.hawkelele.quickinfopanel.data.WaypointStore;
 import net.hawkelele.quickinfopanel.gui.Graphics;
@@ -34,7 +34,7 @@ public class WaypointsTab extends GridLayoutTab implements ConfigTab {
 
     private final Minecraft minecraft = Minecraft.getInstance();
     private final Runnable onValidityChange;
-    // Edited here and only written on Done, null when the world has no waypoint file
+    
     private final List<Waypoint> waypoints;
     private WaypointList waypointList;
     private StringWidget visibleCounter;

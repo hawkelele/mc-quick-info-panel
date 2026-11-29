@@ -10,11 +10,16 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 
+/**
+ * This class holds info on where the game usually draws HUD elements.
+ * It should help tracking down what happens to the HUD in Fabric, where the API doesn't provide
+ * a way to know whatsoever.
+ *
+ */
 public class HudUtils {
     private static final int HOTBAR_HEIGHT = 22;
     private static final int HOTBAR_HALF_WIDTH = 91;
     private static final int STATUS_BASE = 39;
-    // Where vanilla draws the held item's name, which the HUD shouldn't cover either
     private static final int HELD_ITEM_NAME = 59;
     private static final int HELD_ITEM_NAME_NO_BARS = 45;
     private static final int GAP = 2;
@@ -27,7 +32,6 @@ public class HudUtils {
         return Math.max(height, bars ? HELD_ITEM_NAME : HELD_ITEM_NAME_NO_BARS);
     }
 
-    // The status bar stack height as the loader tracks it, including other mods' bars; -1 when it doesn't
     private static int measuredHeight(Minecraft minecraft) {
         //? if neoforge && >=26.2 {
         /*return Math.max(minecraft.gui.hud.leftHeight, minecraft.gui.hud.rightHeight);
@@ -42,7 +46,6 @@ public class HudUtils {
         *///?}
     }
 
-    // Same arithmetic vanilla uses to stack hearts, armor, food, air and mount health above the hotbar
     private static int calculatedHeight(Minecraft minecraft) {
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.gameMode == null || player.isSpectator()) {

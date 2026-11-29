@@ -27,6 +27,8 @@
   "settings.quickinfopanel.shared-waypoints.description": "Show the waypoints shared by the server or LAN host in the Waypoints tab. They start hidden.",
   "settings.quickinfopanel.share-lan-waypoints": "Share my waypoints on LAN",
   "settings.quickinfopanel.share-lan-waypoints.description": "On a LAN world, let the other players see your waypoints for it: the host shares this world's, guests share their own. Off by default.",
+  "settings.quickinfopanel.safe-waypoint-edit": "Safe waypoint editing",
+  "settings.quickinfopanel.safe-waypoint-edit.description": "Show waypoints as plain text and only allow changes after pressing their edit button.",
   "position.quickinfopanel.label": "Position",
   "position.quickinfopanel.default": "Default",
   "position.quickinfopanel.top-left": "Top Left",
@@ -149,5 +151,8 @@
   "waypoints.quickinfopanel.shared": "Shared waypoints",
   "waypoints.quickinfopanel.shared.by": "Shared by %s",
   "waypoints.quickinfopanel.shared.host": "Shared by the host",
+  "waypoints.quickinfopanel.copy": "Click to copy",
+  "waypoints.quickinfopanel.edit": "Edit",
+  "waypoints.quickinfopanel.done": "Done",
   "waypoints.quickinfopanel.remove": "Remove"
 }

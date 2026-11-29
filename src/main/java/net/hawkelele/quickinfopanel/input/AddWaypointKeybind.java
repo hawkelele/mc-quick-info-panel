@@ -11,7 +11,7 @@ public class AddWaypointKeybind implements Keybind {
     private final KeyMapping keyMapping = new KeyMapping(
             "key." + Constants.MOD_ID + ".add_waypoint",
             InputConstants.UNKNOWN.getValue(),
-            Constants.KEYMAPPING_CATEGORY
+            Keybind.CATEGORY
     );
 
     @Override

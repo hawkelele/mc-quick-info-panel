@@ -10,7 +10,7 @@ public class ToggleSecondaryPanelKeybind implements Keybind {
     private final KeyMapping keyMapping = new KeyMapping(
             "key." + Constants.MOD_ID + ".togglealtinfo",
             InputConstants.KEY_N,
-            Constants.KEYMAPPING_CATEGORY
+            Keybind.CATEGORY
     );
 
     @Override

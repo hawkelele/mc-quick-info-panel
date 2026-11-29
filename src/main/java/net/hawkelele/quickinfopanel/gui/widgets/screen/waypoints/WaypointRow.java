@@ -2,6 +2,7 @@ package net.hawkelele.quickinfopanel.gui.widgets.screen.waypoints;
 
 //? if >=1.21.6 {
 import net.hawkelele.quickinfopanel.Constants;
+import net.hawkelele.quickinfopanel.config.Config;
 import net.hawkelele.quickinfopanel.data.Waypoint;
 import net.hawkelele.quickinfopanel.gui.Graphics;
 import net.hawkelele.quickinfopanel.network.SharedWaypointsClient;
@@ -15,7 +16,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 //? if >=1.21.9
 import net.minecraft.client.input.MouseButtonEvent;
@@ -26,15 +26,17 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static net.hawkelele.quickinfopanel.gui.widgets.screen.waypoints.WaypointList.WAYPOINTS;
 
-// One waypoint: editable for the player's own, read-only (only show/hide) for shared ones
 public class WaypointRow extends WaypointList.Entry {
     private static final Identifier MARKER = Constants.id("textures/gui/sprites/hud/locator_bar_dot/banner.png");
     private static final String EYE = "👁";
     private static final String TRASH = "🗑";
+    private static final String EDIT = "✏";
+    private static final String DONE = "✔";
     private static final int INVALID_TEXT_COLOR = 0xFFFF5555;
 
     private final Minecraft minecraft = Minecraft.getInstance();
@@ -46,7 +48,11 @@ public class WaypointRow extends WaypointList.Entry {
     private final EditBox coordinates;
     private final Button dimension;
     private final Button visibility;
-    private final List<AbstractWidget> widgets;
+    private final Button edit;
+    private final Button remove;
+    private final Button copy;
+    private final List<AbstractWidget> widgets = new ArrayList<>();
+    private boolean editing;
     private boolean nameValid = true;
     private boolean coordinatesValid = true;
 
@@ -54,6 +60,8 @@ public class WaypointRow extends WaypointList.Entry {
         this.list = list;
         this.waypoint = waypoint;
         this.shared = shared;
+        boolean safeMode = !shared && Config.read().safeWaypointEditMode;
+        editing = !shared && !safeMode;
         color = Button.builder(Component.empty(), button -> stepColor(1)).size(20, 20).build();
 
         name = new EditBox(minecraft.font, 90, 20, Component.translatable(WAYPOINTS + "name"));
@@ -99,18 +107,26 @@ public class WaypointRow extends WaypointList.Entry {
             changed();
         }).size(20, 20).build();
 
-        if (shared) {
-            color.active = false;
-            name.setEditable(false);
-            coordinates.setEditable(false);
-            dimension.active = false;
-            widgets = List.of(color, name, coordinates, dimension, visibility);
-        } else {
-            Button remove = Button.builder(Component.literal(TRASH), button -> list.remove(this))
-                    .size(20, 20)
-                    .tooltip(Tooltip.create(Component.translatable(WAYPOINTS + "remove")))
-                    .build();
-            widgets = List.of(color, name, coordinates, dimension, visibility, remove);
+        edit = Button.builder(Component.empty(), button -> {
+            editing = !editing;
+            updateLabels();
+        }).size(20, 20).build();
+
+        remove = Button.builder(Component.literal(TRASH), button -> list.remove(this))
+                .size(20, 20)
+                .tooltip(Tooltip.create(Component.translatable(WAYPOINTS + "remove")))
+                .build();
+
+        // Never drawn: it only catches clicks on the plain text coordinates
+        copy = Button.builder(Component.translatable(WAYPOINTS + "copy"),
+                button -> minecraft.keyboardHandler.setClipboard(coordinatesText())).build();
+
+        widgets.addAll(List.of(visibility, color, name, coordinates, dimension));
+        if (safeMode) {
+            widgets.add(edit);
+        }
+        if (!shared) {
+            widgets.add(remove);
         }
         updateLabels();
     }
@@ -128,6 +144,8 @@ public class WaypointRow extends WaypointList.Entry {
     }
 
     void focusName() {
+        editing = true;
+        updateLabels();
         setFocused(name);
         name.moveCursorToEnd(false);
         name.setHighlightPos(0);
@@ -136,7 +154,7 @@ public class WaypointRow extends WaypointList.Entry {
     //? if >=1.21.9 {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 1 && !shared && color.isMouseOver(event.x(), event.y())) {
+        if (event.button() == 1 && editing && color.isMouseOver(event.x(), event.y())) {
             return stepColorBack();
         }
         return super.mouseClicked(event, doubleClick);
@@ -144,7 +162,7 @@ public class WaypointRow extends WaypointList.Entry {
     //?} else {
     /*@Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 1 && !shared && color.isMouseOver(mouseX, mouseY)) {
+        if (button == 1 && editing && color.isMouseOver(mouseX, mouseY)) {
             return stepColorBack();
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -155,6 +173,10 @@ public class WaypointRow extends WaypointList.Entry {
         color.playDownSound(minecraft.getSoundManager());
         stepColor(-1);
         return true;
+    }
+
+    private String coordinatesText() {
+        return waypoint.x + " " + waypoint.y + " " + waypoint.z;
     }
 
     private void stepColor(int step) {
@@ -179,32 +201,76 @@ public class WaypointRow extends WaypointList.Entry {
         visibility.setTooltip(Tooltip.create(waypoint.visible
                 ? Component.translatable(WAYPOINTS + "visible")
                 : Component.translatable(WAYPOINTS + "hidden", Waypoints.VISIBLE_LIMIT)));
+        edit.setMessage(Component.literal(editing ? DONE : EDIT));
+        edit.setTooltip(Tooltip.create(Component.translatable(WAYPOINTS + (editing ? "done" : "edit"))));
     }
 
     @Override
     protected void draw(GuiGraphicsExtractor graphics, int x, int y, int width, int mouseX, int mouseY, float partialTick) {
         list.focusIfPending(this);
         visibility.active = waypoint.visible || Waypoints.shownCount(list.waypoints()) < Waypoints.VISIBLE_LIMIT;
+        clearSelectionUnlessFocused(name);
+        clearSelectionUnlessFocused(coordinates);
+        edit.active = !editing || isValid();
+        remove.active = editing;
+        // Sized like an own row's buttons, so shared rows line up with them too
+        int buttons = Config.read().safeWaypointEditMode ? 5 : 4;
+        int fixedWidth = buttons * 20 + (buttons + 1) * 4;
+        coordinates.setWidth((width - fixedWidth) / 2);
+        name.setWidth(width - fixedWidth - coordinates.getWidth());
         int left = x;
         for (AbstractWidget widget : widgets) {
             widget.setX(left);
             widget.setY(y);
             left += widget.getWidth() + 4;
-            Graphics.renderWidget(graphics, widget, mouseX, mouseY, partialTick);
+        }
+        copy.setRectangle(coordinates.getWidth(), coordinates.getHeight(), coordinates.getX(), coordinates.getY());
+        for (AbstractWidget widget : children()) {
+            if (widget != copy) {
+                Graphics.renderWidget(graphics, widget, mouseX, mouseY, partialTick);
+            }
+        }
+        if (!editing) {
+            text(graphics, waypoint.name, name);
+            text(graphics, coordinatesText(), coordinates);
+            if (name.isMouseOver(mouseX, mouseY)) {
+                graphics.setTooltipForNextFrame(minecraft.font, Component.literal(waypoint.name), mouseX, mouseY);
+            } else if (coordinates.isMouseOver(mouseX, mouseY)) {
+                graphics.setTooltipForNextFrame(minecraft.font, Component.translatable(WAYPOINTS + "copy"), mouseX, mouseY);
+            }
         }
 
         Graphics.blitTinted(graphics, MARKER, color.getX() + 6, color.getY() + 6, 8, WaypointColors.argb(waypoint));
         Graphics.item(graphics, dimensionIcon(waypoint.dimension), dimension.getX() + 2, dimension.getY() + 2);
     }
 
+    private void clearSelectionUnlessFocused(EditBox box) {
+        if (list.getFocused() != this || getFocused() != box) {
+            box.setHighlightPos(box.getCursorPosition());
+        }
+    }
+
+    // Aligned with where the edit box text would be
+    private void text(GuiGraphicsExtractor graphics, String text, EditBox slot) {
+        int maxWidth = slot.getWidth() - 8;
+        String shown = minecraft.font.width(text) <= maxWidth ? text
+                : minecraft.font.plainSubstrByWidth(text, maxWidth - minecraft.font.width("...")) + "...";
+        Graphics.text(graphics, minecraft.font, Component.literal(shown), slot.getX() + 4, slot.getY() + 6, EditBox.DEFAULT_TEXT_COLOR);
+    }
+
     @Override
-    public List<? extends GuiEventListener> children() {
-        return widgets;
+    public List<AbstractWidget> children() {
+        if (editing) {
+            return widgets;
+        }
+        List<AbstractWidget> shown = new ArrayList<>(List.of(visibility, copy));
+        shown.addAll(widgets.subList(widgets.indexOf(dimension) + 1, widgets.size()));
+        return shown;
     }
 
     @Override
     public List<? extends NarratableEntry> narratables() {
-        return widgets;
+        return children();
     }
 
     private static ItemStack dimensionIcon(String dimension) {

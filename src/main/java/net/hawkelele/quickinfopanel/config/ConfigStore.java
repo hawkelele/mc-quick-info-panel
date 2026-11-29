@@ -100,6 +100,7 @@ public class ConfigStore {
         private final ModConfigSpec.ConfigValue<Boolean> showConvertedWaypoints;
         private final ModConfigSpec.ConfigValue<Boolean> showSharedWaypoints;
         private final ModConfigSpec.ConfigValue<Boolean> shareLanWaypoints;
+        private final ModConfigSpec.ConfigValue<Boolean> safeWaypointEditMode;
         private final ModConfigSpec.ConfigValue<Boolean> debugBounds;
         private final ModConfigSpec.ConfigValue<Boolean> coordinates;
         private final ModConfigSpec.ConfigValue<Boolean> compass;
@@ -133,6 +134,9 @@ public class ConfigStore {
             shareLanWaypoints = builder.comment("Share this world's waypoints with players who join it over LAN")
                     .translation("settings." + Constants.MOD_ID + ".share-lan-waypoints")
                     .define("shareLanWaypoints", false);
+            safeWaypointEditMode = builder.comment("Require pressing the edit button before changing a waypoint in the Waypoints tab")
+                    .translation("settings." + Constants.MOD_ID + ".safe-waypoint-edit")
+                    .define("safeWaypointEditMode", false);
 
             if (Config.isSingleElementHidingEnabled()) {
                 builder.push("panels");
@@ -183,6 +187,7 @@ public class ConfigStore {
             config.showConvertedWaypoints = showConvertedWaypoints.get();
             config.showSharedWaypoints = showSharedWaypoints.get();
             config.shareLanWaypoints = shareLanWaypoints.get();
+            config.safeWaypointEditMode = safeWaypointEditMode.get();
             config.debugBounds = debugBounds.get();
             if (Config.isSingleElementHidingEnabled()) {
                 config.panels.put("coordinates", coordinates.get());
@@ -204,6 +209,7 @@ public class ConfigStore {
             showConvertedWaypoints.set(config.showConvertedWaypoints);
             showSharedWaypoints.set(config.showSharedWaypoints);
             shareLanWaypoints.set(config.shareLanWaypoints);
+            safeWaypointEditMode.set(config.safeWaypointEditMode);
             debugBounds.set(config.debugBounds);
             if (Config.isSingleElementHidingEnabled()) {
                 coordinates.set(config.panels.getOrDefault("coordinates", true));

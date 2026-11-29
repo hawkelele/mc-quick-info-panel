@@ -39,7 +39,9 @@ public class GeneralTab extends SettingsTab {
                                 () -> config.showSharedWaypoints, value -> config.showSharedWaypoints = value),
                         () -> mainPanelShown() && config.enableWaypoints))
                 .option(Component.translatable(SETTINGS + "share-lan-waypoints"), toggle(SETTINGS + "share-lan-waypoints.description",
-                        () -> config.shareLanWaypoints, value -> config.shareLanWaypoints = value));
+                        () -> config.shareLanWaypoints, value -> config.shareLanWaypoints = value))
+                .option(Component.translatable(SETTINGS + "safe-waypoint-edit"), toggle(SETTINGS + "safe-waypoint-edit.description",
+                        () -> config.safeWaypointEditMode, value -> config.safeWaypointEditMode = value));
         //?}
         list.section(Component.translatable(SETTINGS + "section.controls"))
                 .option(Component.translatable(SETTINGS + "keybinds"), Button.builder(Component.translatable("controls.keybinds"),

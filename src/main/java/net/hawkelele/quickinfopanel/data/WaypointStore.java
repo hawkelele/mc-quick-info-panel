@@ -10,8 +10,6 @@ import net.hawkelele.quickinfopanel.network.SharedWaypointsClient;
 import net.hawkelele.quickinfopanel.network.SharedWaypointsServer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.client.server.IntegratedServer;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 
 import java.io.IOException;
@@ -115,9 +113,9 @@ public class WaypointStore {
     }
 
     private static Path file(Minecraft minecraft) {
-        IntegratedServer singleplayer = minecraft.getSingleplayerServer();
-        if (singleplayer != null) {
-            return worldFile(singleplayer);
+        // Never passed on as a MinecraftServer: the type check would load IntegratedServer, which a dedicated server can't
+        if (minecraft.getSingleplayerServer() != null) {
+            return worldFile(minecraft.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
         }
 
         ServerData server = minecraft.getCurrentServer();
@@ -135,9 +133,9 @@ public class WaypointStore {
         return Paths.get(PATH, "multiplayer", fileName(server.ip));
     }
 
-    public static Path worldFile(MinecraftServer server) {
-        Path world = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
-        return Paths.get(PATH, "singleplayer", fileName(world.getFileName().toString()));
+    public static Path worldFile(Path world) {
+        Path normalized = world.toAbsolutePath().normalize();
+        return Paths.get(PATH, "singleplayer", fileName(normalized.getFileName().toString()));
     }
 
     public static Set<String> loadShownShared(Minecraft minecraft) {

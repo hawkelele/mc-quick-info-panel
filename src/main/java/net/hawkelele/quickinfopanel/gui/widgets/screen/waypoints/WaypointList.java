@@ -24,7 +24,7 @@ import java.util.List;
 
 public class WaypointList extends ContainerObjectSelectionList<WaypointList.Entry> {
     static final String WAYPOINTS = "waypoints." + Constants.MOD_ID + ".";
-    public static final int ROW_WIDTH = 280;
+    public static final int ROW_WIDTH = 400;
 
     private static Sort sort = Sort.CREATED;
     private static boolean descending = false;
@@ -36,6 +36,7 @@ public class WaypointList extends ContainerObjectSelectionList<WaypointList.Entr
     private final List<Entry> sharedEntries = new ArrayList<>();
     private int sharedVersion = -1;
     private boolean sharedShown;
+    private boolean safeEditMode = Config.read().safeWaypointEditMode;
     private WaypointRow pendingFocus;
 
     public enum Sort {
@@ -97,6 +98,15 @@ public class WaypointList extends ContainerObjectSelectionList<WaypointList.Entr
         showRows(ownRows());
     }
 
+    public void refreshEditMode() {
+        boolean safeEditMode = Config.read().safeWaypointEditMode;
+        if (safeEditMode == this.safeEditMode) {
+            return;
+        }
+        this.safeEditMode = safeEditMode;
+        showRows(new ArrayList<>(ownRows().stream().map(row -> new WaypointRow(this, row.waypoint(), false)).toList()));
+    }
+
     public boolean isValid() {
         return ownRows().stream().allMatch(WaypointRow::isValid);
     }
@@ -126,7 +136,7 @@ public class WaypointList extends ContainerObjectSelectionList<WaypointList.Entr
 
     @Override
     public int getRowWidth() {
-        return ROW_WIDTH;
+        return Math.min(ROW_WIDTH, getWidth() - 20);
     }
 
     List<Waypoint> waypoints() {

@@ -1,6 +1,6 @@
 package net.hawkelele.quickinfopanel.config.utils;
 
-import net.hawkelele.quickinfopanel.Constants;
+import net.hawkelele.quickinfopanel.input.Keybind;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -59,7 +59,7 @@ public class ScreenUtils {
         for (KeyMapping mapping : mappings) {
             if (!Objects.equals(mapping.getCategory(), category)) {
                 category = mapping.getCategory();
-                if (category.equals(Constants.KEYMAPPING_CATEGORY)) {
+                if (category.equals(Keybind.CATEGORY)) {
                     break;
                 }
                 row++;

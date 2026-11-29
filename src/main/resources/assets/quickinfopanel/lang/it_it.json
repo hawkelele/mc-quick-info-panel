@@ -27,6 +27,8 @@
   "settings.quickinfopanel.shared-waypoints.description": "Mostra nella scheda Waypoint quelli condivisi dal server o dall'host LAN. Partono nascosti.",
   "settings.quickinfopanel.share-lan-waypoints": "Condividi i miei waypoint in LAN",
   "settings.quickinfopanel.share-lan-waypoints.description": "In un mondo LAN, permetti agli altri giocatori di vedere i tuoi waypoint: l'host condivide quelli del mondo, gli ospiti i propri. Disattivato di default.",
+  "settings.quickinfopanel.safe-waypoint-edit": "Modifica sicura dei waypoint",
+  "settings.quickinfopanel.safe-waypoint-edit.description": "Mostra i waypoint come testo e permetti di modificarli solo dopo aver premuto il pulsante di modifica.",
   "position.quickinfopanel.label": "Posizione",
   "position.quickinfopanel.default": "Predefinita",
   "position.quickinfopanel.top-left": "In alto a sinistra",
@@ -57,6 +59,9 @@
   "waypoints.quickinfopanel.shared": "Waypoint condivisi",
   "waypoints.quickinfopanel.shared.by": "Condivisi da %s",
   "waypoints.quickinfopanel.shared.host": "Condivisi dall'host",
+  "waypoints.quickinfopanel.copy": "Clicca per copiare",
+  "waypoints.quickinfopanel.edit": "Modifica",
+  "waypoints.quickinfopanel.done": "Fatto",
   "waypoints.quickinfopanel.remove": "Rimuovi",
 
   "position.quickinfopanel.description": "Scegli dove ancorare i pannelli sullo schermo.",

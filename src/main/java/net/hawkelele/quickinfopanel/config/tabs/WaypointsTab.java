@@ -90,10 +90,11 @@ public class WaypointsTab extends GridLayoutTab implements ConfigTab {
         int listTop = rectangle.top() + HEADER_HEIGHT;
         int listHeight = rectangle.height() - HEADER_HEIGHT - FOOTER_HEIGHT;
         Graphics.resizeList(waypointList, rectangle.width(), listHeight, listTop);
-        int rowLeft = rectangle.left() + (rectangle.width() - WaypointList.ROW_WIDTH) / 2;
+        int rowWidth = waypointList.getRowWidth();
+        int rowLeft = rectangle.left() + (rectangle.width() - rowWidth) / 2;
         sorting.arrangeElements();
         sorting.setPosition(rowLeft, rectangle.top() + 2);
-        visibleCounter.setPosition(rowLeft + WaypointList.ROW_WIDTH - COUNTER_WIDTH, rectangle.top() + 2);
+        visibleCounter.setPosition(rowLeft + rowWidth - COUNTER_WIDTH, rectangle.top() + 2);
         actions.arrangeElements();
         actions.setPosition(rectangle.left() + (rectangle.width() - actions.getWidth()) / 2, rectangle.bottom() - 24);
     }
@@ -102,6 +103,7 @@ public class WaypointsTab extends GridLayoutTab implements ConfigTab {
     public void tick() {
         if (waypointList != null) {
             waypointList.refreshShared();
+            waypointList.refreshEditMode();
             updateCounter();
         }
     }

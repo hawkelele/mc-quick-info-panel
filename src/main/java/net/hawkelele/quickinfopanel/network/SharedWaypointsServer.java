@@ -10,6 +10,7 @@ import net.hawkelele.quickinfopanel.data.Waypoint;
 import net.hawkelele.quickinfopanel.data.WaypointStore;
 import net.hawkelele.quickinfopanel.registry.SharingRegistry;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.io.IOException;
@@ -129,7 +130,7 @@ public class SharedWaypointsServer {
 
     private static Path source(MinecraftServer server) {
         return server.isDedicatedServer() ? SERVER_FILE
-                : server.isPublished() && Config.read().shareLanWaypoints ? WaypointStore.worldFile(server) : null;
+                : server.isPublished() && Config.read().shareLanWaypoints ? WaypointStore.worldFile(server.getWorldPath(LevelResource.ROOT)) : null;
     }
 
     private static long modifiedTime(Path file) {

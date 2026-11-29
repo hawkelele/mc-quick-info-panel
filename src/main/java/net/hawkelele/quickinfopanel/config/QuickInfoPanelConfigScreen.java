@@ -191,6 +191,7 @@ public class QuickInfoPanelConfigScreen extends Screen {
         copy.showConvertedWaypoints = source.showConvertedWaypoints;
         copy.showSharedWaypoints = source.showSharedWaypoints;
         copy.shareLanWaypoints = source.shareLanWaypoints;
+        copy.safeWaypointEditMode = source.safeWaypointEditMode;
         copy.debugBounds = source.debugBounds;
         copy.panels = new LinkedHashMap<>(source.panels);
         return copy;

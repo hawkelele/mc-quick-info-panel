@@ -10,7 +10,7 @@ public class ToggleModKeybind implements Keybind {
     private final KeyMapping keyMapping = new KeyMapping(
             "key." + Constants.MOD_ID + ".toggle",
             InputConstants.KEY_B,
-            Constants.KEYMAPPING_CATEGORY
+            Keybind.CATEGORY
     );
 
     @Override

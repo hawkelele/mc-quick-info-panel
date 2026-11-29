@@ -25,6 +25,7 @@ public class Config {
     public boolean showConvertedWaypoints = true;
     public boolean showSharedWaypoints = true;
     public boolean shareLanWaypoints = false;
+    public boolean safeWaypointEditMode = false;
     public boolean debugBounds = false;
 
     private static Config latestConfig;

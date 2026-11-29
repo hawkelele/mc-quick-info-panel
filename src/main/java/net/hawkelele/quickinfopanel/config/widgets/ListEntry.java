@@ -1,0 +1,26 @@
+package net.hawkelele.quickinfopanel.config.widgets;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+
+// A list row that draws itself at its own position, whatever the version calls the render method
+public abstract class ListEntry<E extends ListEntry<E>> extends ContainerObjectSelectionList.Entry<E> {
+    //? if >=26.1 {
+    @Override
+    public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        draw(graphics, getContentX(), getContentY(), getContentWidth(), mouseX, mouseY, partialTick);
+    }
+    //?} else if >=1.21.9 {
+    /*@Override
+    public void renderContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        draw(graphics, getContentX(), getContentY(), getContentWidth(), mouseX, mouseY, partialTick);
+    }
+    *///?} else {
+    /*@Override
+    public void render(GuiGraphicsExtractor graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        draw(graphics, left, top, width, mouseX, mouseY, partialTick);
+    }
+    *///?}
+
+    protected abstract void draw(GuiGraphicsExtractor graphics, int x, int y, int width, int mouseX, int mouseY, float partialTick);
+}

@@ -18,6 +18,9 @@
     "main": [
       "net.hawkelele.quickinfopanel.QuickInfoPanel"
     ],
+    "client": [
+      "net.hawkelele.quickinfopanel.QuickInfoPanel"
+    ],
     "modmenu": [
       "net.hawkelele.quickinfopanel.config.ModMenuIntegration"
     ]
@@ -30,9 +33,6 @@
     "fabric-api": "*",
     "minecraft": "${fabric_minecraft_version_range}",
     "java": ">=${java_version}"
-  },
-  "suggests": {
-    "another-mod": "*"
   }
 }
   

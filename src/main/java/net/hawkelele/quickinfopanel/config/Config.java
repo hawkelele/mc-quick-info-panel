@@ -1,7 +1,11 @@
 package net.hawkelele.quickinfopanel.config;
 
-import net.hawkelele.quickinfopanel.waypoints.Waypoints;
+//? if >=1.21.6 {
+import net.hawkelele.quickinfopanel.network.SharedWaypointsClient;
+import net.hawkelele.quickinfopanel.network.SharedWaypointsServer;
+import net.hawkelele.quickinfopanel.services.waypoints.WaypointMarkers;
 import net.minecraft.client.Minecraft;
+//?}
 
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -18,6 +22,9 @@ public class Config {
     public Map<String, Boolean> panels = defaultPanels();
     public boolean showCompassAxis = false;
     public boolean enableWaypoints = true;
+    public boolean showConvertedWaypoints = true;
+    public boolean showSharedWaypoints = true;
+    public boolean shareLanWaypoints = false;
     public boolean debugBounds = false;
 
     private static Config latestConfig;
@@ -54,10 +61,16 @@ public class Config {
     }
 
     private static void refreshWaypoints() {
+        //? if >=1.21.6 {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft != null) {
-            minecraft.execute(() -> Waypoints.refresh(minecraft));
+            minecraft.execute(() -> {
+                WaypointMarkers.refresh(minecraft);
+                SharedWaypointsClient.sendOwn(minecraft);
+            });
         }
+        SharedWaypointsServer.checkNow();
+        //?}
     }
 
     private static Config normalize(Config config) {

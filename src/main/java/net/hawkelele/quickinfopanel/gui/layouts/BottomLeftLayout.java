@@ -4,6 +4,7 @@ import net.hawkelele.quickinfopanel.gui.core.elements.Layout;
 import net.hawkelele.quickinfopanel.gui.core.properties.Direction;
 import net.hawkelele.quickinfopanel.gui.panels.MainPanel;
 import net.hawkelele.quickinfopanel.gui.panels.SecondaryPanel;
+import net.hawkelele.quickinfopanel.gui.utils.HudUtils;
 import net.minecraft.client.Minecraft;
 
 public class BottomLeftLayout extends Layout {
@@ -19,6 +20,10 @@ public class BottomLeftLayout extends Layout {
                         new SecondaryPanel().gap(5)
                 );
 
-        stack.render(5, client.getWindow().getGuiScaledHeight() - stack.getHeight() - 5);
+        int left = 5;
+        int top = HudUtils.overlapsHud(left, stack.getWidth())
+                ? HudUtils.aboveHud(stack.getHeight())
+                : HudUtils.screenHeight() - stack.getHeight() - 5;
+        stack.render(left, top);
     }
 }

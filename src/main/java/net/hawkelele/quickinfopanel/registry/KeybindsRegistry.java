@@ -1,6 +1,8 @@
 package net.hawkelele.quickinfopanel.registry;
 
 import net.hawkelele.quickinfopanel.Platform;
+//? if >=1.21.6
+import net.hawkelele.quickinfopanel.input.AddWaypointKeybind;
 import net.hawkelele.quickinfopanel.input.Keybind;
 import net.hawkelele.quickinfopanel.input.ToggleLayoutDebugKeybind;
 import net.hawkelele.quickinfopanel.input.ToggleModKeybind;
@@ -50,6 +52,8 @@ public class KeybindsRegistry {
         Set<Keybind> keybinds = new LinkedHashSet<>();
         keybinds.add(new ToggleModKeybind());
         keybinds.add(new ToggleSecondaryPanelKeybind());
+        //? if >=1.21.6
+        keybinds.add(new AddWaypointKeybind());
         if (Platform.isDevelopmentEnvironment()) {
             keybinds.add(new ToggleLayoutDebugKeybind());
         }

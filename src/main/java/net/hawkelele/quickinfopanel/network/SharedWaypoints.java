@@ -1,0 +1,38 @@
+package net.hawkelele.quickinfopanel.network;
+
+//? if >=1.21.6 {
+import net.hawkelele.quickinfopanel.Constants;
+import net.hawkelele.quickinfopanel.data.Waypoint;
+import net.hawkelele.quickinfopanel.data.WaypointStore;
+import net.minecraft.ChatFormatting;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class SharedWaypoints {
+    public static final String NONE = "[]";
+    public static final int MAX_LENGTH = 1 << 20;
+    // Owner of the server's or the LAN host's waypoints
+    public static final String HOST = "";
+    private static final int MAX_WAYPOINTS = 200;
+    private static final int MAX_NAME_LENGTH = 64;
+
+    public static List<Waypoint> sanitize(String json) {
+        List<Waypoint> sanitized = new ArrayList<>();
+        try {
+            List<Waypoint> waypoints = WaypointStore.parse(json);
+            for (Waypoint waypoint : waypoints.subList(0, Math.min(waypoints.size(), MAX_WAYPOINTS))) {
+                String name = ChatFormatting.stripFormatting(waypoint.name != null ? waypoint.name : "");
+                waypoint.name = name.length() > MAX_NAME_LENGTH ? name.substring(0, MAX_NAME_LENGTH) : name;
+                if (waypoint.dimension == null) {
+                    waypoint.dimension = "minecraft:overworld";
+                }
+                sanitized.add(waypoint);
+            }
+        } catch (Exception exception) {
+            Constants.LOG.error("Failed to read shared waypoints", exception);
+        }
+        return sanitized;
+    }
+}
+//?}

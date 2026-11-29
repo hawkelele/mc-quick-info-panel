@@ -5,6 +5,7 @@ import net.hawkelele.quickinfopanel.gui.Graphics;
 import net.hawkelele.quickinfopanel.Platform;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
 
 public abstract class Element {
     protected boolean hidden = false;
@@ -47,11 +48,7 @@ public abstract class Element {
         String label = w + "x" + h;
         int labelWidth = Minecraft.getInstance().font.width(label);
         context.fill(x + 1, y + 1, x + 1 + labelWidth + 1, y + 1 + Minecraft.getInstance().font.lineHeight, 0xA0000000);
-        //? if >=26.1 {
-        context.text(Minecraft.getInstance().font, label, x + 1, y + 1, color);
-        //?} else {
-        /*context.drawString(Minecraft.getInstance().font, label, x + 1, y + 1, color);
-        *///?}
+        Graphics.text(context, Minecraft.getInstance().font, Component.literal(label), x + 1, y + 1, color);
     }
 
 }

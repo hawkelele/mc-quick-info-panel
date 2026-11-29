@@ -1,61 +1,80 @@
 package net.hawkelele.quickinfopanel.registry;
 
-//? if fabric {
-//? if >=26.1 {
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLevelEvents;
-//?} else if >=1.21.6 {
-/*import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
-*///?}
 //? if >=1.21.6 {
+import net.hawkelele.quickinfopanel.config.WaypointsShortcut;
+import net.hawkelele.quickinfopanel.services.waypoints.WaypointMarkers;
+import net.minecraft.client.gui.components.AbstractWidget;
+//? if fabric {
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.hawkelele.quickinfopanel.waypoints.Waypoints;
-//?}
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+
+import java.util.List;
 //?} else {
 /*import net.hawkelele.quickinfopanel.Constants;
-import net.hawkelele.quickinfopanel.waypoints.Waypoints;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-//? if >=1.20.5 {
 import net.neoforged.fml.common.EventBusSubscriber;
-//?} else {
-/^import net.neoforged.fml.common.Mod.EventBusSubscriber;
-^///?}
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 *///?}
 
 public class WaypointsRegistry {
     //? if fabric {
     public static void registerWaypointsRefreshCallback() {
-        //? if >=1.21.6 {
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> Waypoints.refresh(minecraft));
-        //?}
-        //? if >=26.1 {
-        ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((minecraft, level) -> Waypoints.refresh(minecraft));
-        //?} else if >=1.21.6 {
-        /*ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((minecraft, level) -> Waypoints.refresh(minecraft));
-        *///?}
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> WaypointMarkers.refresh(minecraft));
+        ClientTickEvents.END_CLIENT_TICK.register(WaypointMarkers::tick);
+    }
+
+    public static void registerWaypointsShortcut() {
+        ScreenEvents.AFTER_INIT.register((minecraft, screen, width, height) -> {
+            //? if >=26.1 {
+            List<AbstractWidget> widgets = Screens.getWidgets(screen);
+            //?} else {
+            /*List<AbstractWidget> widgets = Screens.getButtons(screen);
+            *///?}
+            AbstractWidget shortcut = WaypointsShortcut.create(screen, widgets);
+            if (shortcut != null) {
+                widgets.add(shortcut);
+            }
+        });
     }
     //?} else {
     /*@EventBusSubscriber(modid = Constants.MOD_ID, value = Dist.CLIENT)
-    private static class WaypointsRefreshSubscriber {
-        public static void register() {
-            new WaypointsRefreshSubscriber();
-        }
-
+    private static class WaypointsSubscriber {
         @SubscribeEvent
         public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
-            Waypoints.refresh(Minecraft.getInstance());
+            WaypointMarkers.refresh(Minecraft.getInstance());
         }
 
         @SubscribeEvent
         public static void onClone(ClientPlayerNetworkEvent.Clone event) {
-            Waypoints.refresh(Minecraft.getInstance());
+            WaypointMarkers.refresh(Minecraft.getInstance());
+        }
+
+        @SubscribeEvent
+        public static void onClientTick(ClientTickEvent.Post event) {
+            WaypointMarkers.tick(Minecraft.getInstance());
+        }
+
+        @SubscribeEvent
+        public static void onScreenInit(ScreenEvent.Init.Post event) {
+            AbstractWidget shortcut = WaypointsShortcut.create(event.getScreen(), event.getListenersList());
+            if (shortcut != null) {
+                event.addListener(shortcut);
+            }
         }
     }
 
+    // The subscriber above registers itself
     public static void registerWaypointsRefreshCallback() {
-        WaypointsRefreshSubscriber.register();
+    }
+
+    public static void registerWaypointsShortcut() {
     }
     *///?}
 }
+//?}

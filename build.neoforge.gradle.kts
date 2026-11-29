@@ -52,6 +52,8 @@ neoForge {
             sourceSet(sourceSets.main.get())
         }
     }
+    // Minecraft classes for the unit tests, like Loom does on Fabric
+    addModdingDependenciesTo(sourceSets.test.get())
 }
 
 dependencies {

@@ -8,6 +8,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 //? if >=1.21.6 {
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+//? if >=1.21.9
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudStatusBarHeightRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 //?} else if >=1.21.4 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
@@ -63,14 +65,34 @@ public class HudRegistry {
         }
     }
 
+    //? if >=1.21.9 {
+    // Empty elements above every status bar, so Fabric reports the height of everything stacked below them
+    private static final Identifier LEFT_STATUS_BARS = Constants.id("left_status_bars");
+    private static final Identifier RIGHT_STATUS_BARS = Constants.id("right_status_bars");
+
+    public static int statusBarHeight() {
+        try {
+            return Math.max(HudStatusBarHeightRegistry.getHeight(LEFT_STATUS_BARS), HudStatusBarHeightRegistry.getHeight(RIGHT_STATUS_BARS));
+        } catch (IllegalStateException | IllegalArgumentException exception) {
+            return -1;
+        }
+    }
+    //?}
+
     public static void registerHud() {
+        //? if >=1.21.9 {
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, LEFT_STATUS_BARS, (graphics, deltaTracker) -> {});
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, RIGHT_STATUS_BARS, (graphics, deltaTracker) -> {});
+        HudStatusBarHeightRegistry.addLeft(LEFT_STATUS_BARS, player -> 0);
+        HudStatusBarHeightRegistry.addRight(RIGHT_STATUS_BARS, player -> 0);
+        //?}
         //? if >=1.21.6 {
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "qip"), new HudPanel(
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Constants.id("qip"), new HudPanel(
                 new RootLayout()
         ));
         //?} else if >=1.21.4 {
         /*// HudElementRegistry only exists from 1.21.6
-        HudLayerRegistrationCallback.EVENT.register(layers -> layers.attachLayerBefore(IdentifiedLayer.CHAT, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "qip"), new HudPanel(
+        HudLayerRegistrationCallback.EVENT.register(layers -> layers.attachLayerBefore(IdentifiedLayer.CHAT, Constants.id("qip"), new HudPanel(
                 new RootLayout()
         )));
         *///?} else {

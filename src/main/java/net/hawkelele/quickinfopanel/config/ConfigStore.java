@@ -97,6 +97,9 @@ public class ConfigStore {
         private final ModConfigSpec.EnumValue<NeoForgeLayoutPreset> layout;
         private final ModConfigSpec.ConfigValue<Boolean> showCompassAxis;
         private final ModConfigSpec.ConfigValue<Boolean> enableWaypoints;
+        private final ModConfigSpec.ConfigValue<Boolean> showConvertedWaypoints;
+        private final ModConfigSpec.ConfigValue<Boolean> showSharedWaypoints;
+        private final ModConfigSpec.ConfigValue<Boolean> shareLanWaypoints;
         private final ModConfigSpec.ConfigValue<Boolean> debugBounds;
         private final ModConfigSpec.ConfigValue<Boolean> coordinates;
         private final ModConfigSpec.ConfigValue<Boolean> compass;
@@ -118,13 +121,18 @@ public class ConfigStore {
             showCompassAxis = builder.comment("Show which axis you face next to the compass letter, e.g. N (Z-)")
                     .translation("settings." + Constants.MOD_ID + ".compass-axis")
                     .define("showCompassAxis", false);
-            //? if >=1.21.6 {
-            enableWaypoints = builder.comment("Show your waypoints on the locator bar")
+            enableWaypoints = builder.comment("Show your waypoints on a compass line")
                     .translation("settings." + Constants.MOD_ID + ".waypoints")
                     .define("enableWaypoints", true);
-            //?} else {
-            /^enableWaypoints = builder.define("enableWaypoints", true);
-            ^///?}
+            showConvertedWaypoints = builder.comment("Show Overworld waypoints in the Nether and Nether waypoints in the Overworld, at converted coordinates")
+                    .translation("settings." + Constants.MOD_ID + ".converted-waypoints")
+                    .define("showConvertedWaypoints", true);
+            showSharedWaypoints = builder.comment("Show the waypoints shared by the server or LAN host in the Waypoints tab")
+                    .translation("settings." + Constants.MOD_ID + ".shared-waypoints")
+                    .define("showSharedWaypoints", true);
+            shareLanWaypoints = builder.comment("Share this world's waypoints with players who join it over LAN")
+                    .translation("settings." + Constants.MOD_ID + ".share-lan-waypoints")
+                    .define("shareLanWaypoints", false);
 
             if (Config.isSingleElementHidingEnabled()) {
                 builder.push("panels");
@@ -172,6 +180,9 @@ public class ConfigStore {
             config.layout = layout.get().preset.id();
             config.showCompassAxis = showCompassAxis.get();
             config.enableWaypoints = enableWaypoints.get();
+            config.showConvertedWaypoints = showConvertedWaypoints.get();
+            config.showSharedWaypoints = showSharedWaypoints.get();
+            config.shareLanWaypoints = shareLanWaypoints.get();
             config.debugBounds = debugBounds.get();
             if (Config.isSingleElementHidingEnabled()) {
                 config.panels.put("coordinates", coordinates.get());
@@ -190,6 +201,9 @@ public class ConfigStore {
             layout.set(NeoForgeLayoutPreset.fromPreset(LayoutPreset.fromId(config.layout)));
             showCompassAxis.set(config.showCompassAxis);
             enableWaypoints.set(config.enableWaypoints);
+            showConvertedWaypoints.set(config.showConvertedWaypoints);
+            showSharedWaypoints.set(config.showSharedWaypoints);
+            shareLanWaypoints.set(config.shareLanWaypoints);
             debugBounds.set(config.debugBounds);
             if (Config.isSingleElementHidingEnabled()) {
                 coordinates.set(config.panels.getOrDefault("coordinates", true));

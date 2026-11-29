@@ -1,6 +1,7 @@
 package net.hawkelele.quickinfopanel.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -16,67 +17,55 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
-//? if >=1.21.6 {
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import net.hawkelele.quickinfopanel.waypoints.Waypoint;
-import net.hawkelele.quickinfopanel.waypoints.Waypoints;
-import net.minecraft.core.BlockPos;
-//?}
 
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 public final class QipCommands {
     private QipCommands() {
     }
 
     public static <S extends SharedSuggestionProvider> void register(CommandDispatcher<S> dispatcher, CommandBuildContext context) {
-        LiteralArgumentBuilder<S> toggle = LiteralArgumentBuilder.<S>literal("toggle")
-                .then(LiteralArgumentBuilder.<S>literal("main").executes(ctx -> toggle(ToggleTarget.MAIN)))
-                .then(LiteralArgumentBuilder.<S>literal("secondary").executes(ctx -> toggle(ToggleTarget.SECONDARY)))
-                .then(LiteralArgumentBuilder.<S>literal("axis").executes(ctx -> toggle(ToggleTarget.AXIS)))
-                .then(LiteralArgumentBuilder.<S>literal("debug").executes(ctx -> toggle(ToggleTarget.DEBUG)));
-
+        LiteralArgumentBuilder<S> toggle = QipCommands.<S>literal("toggle");
+        for (ToggleTarget target : ToggleTarget.values()) {
+            toggle.then(QipCommands.<S>literal(target.name().toLowerCase(Locale.ROOT)).executes(ctx -> toggle(target)));
+        }
         if (Config.isSingleElementHidingEnabled()) {
             for (String key : Config.PANEL_KEYS) {
-                toggle.then(LiteralArgumentBuilder.<S>literal(key).executes(ctx -> togglePanel(key)));
+                toggle.then(QipCommands.<S>literal(key).executes(ctx -> togglePanel(key)));
             }
         }
 
-        LiteralArgumentBuilder<S> qip = LiteralArgumentBuilder.<S>literal("qip")
+        LiteralArgumentBuilder<S> qip = QipCommands.<S>literal("qip")
                 .then(toggle)
-                .then(LiteralArgumentBuilder.<S>literal("set")
-                        .then(LiteralArgumentBuilder.<S>literal("position")
-                                .then(RequiredArgumentBuilder.<S, String>argument("preset", StringArgumentType.word())
+                .then(QipCommands.<S>literal("set")
+                        .then(QipCommands.<S>literal("position")
+                                .then(QipCommands.<S, String>argument("preset", StringArgumentType.word())
                                         .suggests(QipCommands::suggestPresets)
-                                        .executes(ctx -> setLayout(StringArgumentType.getString(ctx, "preset")))
+                                        .executes(ctx -> setLayout(string(ctx, "preset")))
                                 )
                         )
                 )
                 .executes(ctx -> sendHelp());
-
-        //? if >=1.21.6 {
-        qip.then(LiteralArgumentBuilder.<S>literal("waypoints")
-                .then(LiteralArgumentBuilder.<S>literal("add")
-                        .executes(ctx -> addWaypoint(null, null))
-                        .then(RequiredArgumentBuilder.<S, String>argument("name", StringArgumentType.string())
-                                .executes(ctx -> addWaypoint(StringArgumentType.getString(ctx, "name"), null))
-                                .then(RequiredArgumentBuilder.<S, Integer>argument("x", IntegerArgumentType.integer())
-                                        .then(RequiredArgumentBuilder.<S, Integer>argument("yOrZ", IntegerArgumentType.integer())
-                                                .executes(ctx -> addWaypoint(StringArgumentType.getString(ctx, "name"), coordinates(ctx, false)))
-                                                .then(RequiredArgumentBuilder.<S, Integer>argument("z", IntegerArgumentType.integer())
-                                                        .executes(ctx -> addWaypoint(StringArgumentType.getString(ctx, "name"), coordinates(ctx, true)))
-                                                )
-                                        )
-                                )
-                        )
-                )
-        );
-        //?}
+        //? if >=1.21.6
+        qip.then(WaypointCommands.<S>waypoints());
 
         dispatcher.register(qip);
+    }
+
+    static <S> LiteralArgumentBuilder<S> literal(String name) {
+        return LiteralArgumentBuilder.literal(name);
+    }
+
+    static <S, T> RequiredArgumentBuilder<S, T> argument(String name, ArgumentType<T> type) {
+        return RequiredArgumentBuilder.argument(name, type);
+    }
+
+    static <S> String string(CommandContext<S> ctx, String name) {
+        return StringArgumentType.getString(ctx, name);
     }
 
     private static int sendHelp() {
@@ -84,54 +73,39 @@ public final class QipCommands {
                 ? "main|secondary|axis|debug|coordinates|compass|clock|opposite|biome|weather"
                 : "main|secondary|axis|debug";
         String usage = "Usage: /qip toggle <" + toggleTargets + "> | /qip set position <preset>";
-        //? if >=1.21.6 {
-        usage += " | /qip waypoints add [name] [x [y] z]";
-        //?}
+        //? if >=1.21.6
+        usage += WaypointCommands.USAGE;
         message(usage);
         return 1;
     }
 
     private static int toggle(ToggleTarget target) {
-        try {
-            Config.write(config -> {
-                switch (target) {
-                    case MAIN -> config.displayMainPanel = !config.displayMainPanel;
-                    case SECONDARY -> config.displaySecondaryPanel = !config.displaySecondaryPanel;
-                    case AXIS -> config.showCompassAxis = !config.showCompassAxis;
-                    case DEBUG -> config.debugBounds = !config.debugBounds;
-                }
-                return config;
-            });
-            message("Toggled " + target.name().toLowerCase(Locale.ROOT));
-        } catch (IOException e) {
-            Constants.LOG.error("Failed to save config", e);
-            error("Failed to save config.");
-        }
-        return 1;
+        return writeConfig(config -> {
+            switch (target) {
+                case MAIN -> config.displayMainPanel = !config.displayMainPanel;
+                case SECONDARY -> config.displaySecondaryPanel = !config.displaySecondaryPanel;
+                case AXIS -> config.showCompassAxis = !config.showCompassAxis;
+                case DEBUG -> config.debugBounds = !config.debugBounds;
+            }
+        }, "Toggled " + target.name().toLowerCase(Locale.ROOT));
     }
 
     private static int togglePanel(String key) {
-        try {
-            Config.write(config -> {
-                config.panels.put(key, !config.panels.getOrDefault(key, true));
-                return config;
-            });
-            message("Toggled panel " + key);
-        } catch (IOException e) {
-            Constants.LOG.error("Failed to save config", e);
-            error("Failed to save config.");
-        }
-        return 1;
+        return writeConfig(config -> config.panels.put(key, !config.panels.getOrDefault(key, true)), "Toggled panel " + key);
     }
 
     private static int setLayout(String preset) {
         LayoutPreset layoutPreset = LayoutPreset.fromId(preset);
+        return writeConfig(config -> config.layout = layoutPreset.id(), "Set position to " + layoutPreset.id());
+    }
+
+    private static int writeConfig(Consumer<Config> change, String done) {
         try {
             Config.write(config -> {
-                config.layout = layoutPreset.id();
+                change.accept(config);
                 return config;
             });
-            message("Set position to " + layoutPreset.id());
+            message(done);
         } catch (IOException e) {
             Constants.LOG.error("Failed to save config", e);
             error("Failed to save config.");
@@ -139,37 +113,11 @@ public final class QipCommands {
         return 1;
     }
 
-    //? if >=1.21.6 {
-    private static int addWaypoint(String name, BlockPos pos) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null) {
-            return 0;
-        }
-
-        Waypoint waypoint = Waypoints.add(minecraft, name, pos != null ? pos : minecraft.player.blockPosition());
-        if (waypoint == null) {
-            error("Waypoints can't be saved in this world.");
-            return 0;
-        }
-        message("Added waypoint " + waypoint.name + " at " + waypoint.x + " " + waypoint.y + " " + waypoint.z);
-        return 1;
-    }
-
-    private static <S> BlockPos coordinates(CommandContext<S> ctx, boolean hasY) {
-        int x = IntegerArgumentType.getInteger(ctx, "x");
-        if (hasY) {
-            return new BlockPos(x, IntegerArgumentType.getInteger(ctx, "yOrZ"), IntegerArgumentType.getInteger(ctx, "z"));
-        }
-        int y = Minecraft.getInstance().player != null ? Minecraft.getInstance().player.blockPosition().getY() : 64;
-        return new BlockPos(x, y, IntegerArgumentType.getInteger(ctx, "yOrZ"));
-    }
-    //?}
-
-    private static void message(String text) {
+    static void message(String text) {
         send(Component.literal(text));
     }
 
-    private static void error(String text) {
+    static void error(String text) {
         send(Component.literal(text).withStyle(ChatFormatting.RED));
     }
 

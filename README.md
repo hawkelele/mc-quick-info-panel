@@ -25,3 +25,14 @@ It also comes with a few keybindings to quickly access a couple of features:
 ## Screenshots
 
 <img alt="img.png" src="assets/img.png" width="100%"/>
+
+## AI usage disclaimer
+
+> [!WARNING]
+> No generative AI was used to create Quick Info Panel's assets, and AI was not used to develop its features. AI is used
+> as an assistant only for:
+>
+> - setting up the GitHub workflows that build and release the mod
+> - migrating the build to Stonecutter, to support several Minecraft versions
+>
+> Every change is thoroughly reviewed by a human.

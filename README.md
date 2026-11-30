@@ -80,11 +80,13 @@ Quick Info Panel is released under the [MIT License](LICENSE).
 ## AI usage disclaimer
 
 > [!WARNING]
-> No generative AI was used to create Quick Info Panel's assets, and AI was not used to develop its features. AI is used
+> No generative AI was used to create Quick Info Panel's assets, and AI was not used to develop its core features. AI was used
 > as an assistant only for:
 >
 > - setting up the GitHub workflows that build and release the mod
 > - migrating the build to Stonecutter, to support several Minecraft versions
 > - expanding this README with the installation, contributing and development sections
+> - some minor features and changes
+> - some brainstorming and PoCs on future features
 >
 > Every change is thoroughly reviewed by a human.

@@ -32,7 +32,7 @@ public class SharedWaypoints {
                 sanitized.add(waypoint);
             }
         } catch (Exception exception) {
-            Constants.LOG.error("Failed to read shared waypoints", exception);
+            Constants.LOG.warn("Ignoring shared waypoints that aren't valid JSON: {}", exception.getMessage());
         }
         return sanitized;
     }

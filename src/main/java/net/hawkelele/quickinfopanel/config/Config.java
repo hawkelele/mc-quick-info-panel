@@ -68,12 +68,8 @@ public class Config {
         return copy;
     }
 
-    public static boolean isSingleElementHidingEnabled() {
-        return net.hawkelele.quickinfopanel.Constants.ENABLE_SINGLE_ELEMENT_HIDING;
-    }
-
     public static boolean isPanelEnabled(String key) {
-        return !isSingleElementHidingEnabled() || read().panels.getOrDefault(key, true);
+        return read().panels.getOrDefault(key, true);
     }
 
     private static Config normalize(Config config) {
@@ -85,9 +81,6 @@ public class Config {
                     mergedPanels.put(key, value);
                 }
             });
-        }
-        if (!isSingleElementHidingEnabled()) {
-            PANEL_KEYS.forEach(key -> mergedPanels.put(key, true));
         }
         normalized.panels = mergedPanels;
         return normalized;

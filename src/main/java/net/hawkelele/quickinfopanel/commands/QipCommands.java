@@ -33,10 +33,8 @@ public final class QipCommands {
         for (ToggleTarget target : ToggleTarget.values()) {
             toggle.then(QipCommands.<S>literal(target.name().toLowerCase(Locale.ROOT)).executes(ctx -> toggle(target)));
         }
-        if (Config.isSingleElementHidingEnabled()) {
-            for (String key : Config.PANEL_KEYS) {
-                toggle.then(QipCommands.<S>literal(key).executes(ctx -> togglePanel(key)));
-            }
+        for (String key : Config.PANEL_KEYS) {
+            toggle.then(QipCommands.<S>literal(key).executes(ctx -> togglePanel(key)));
         }
 
         LiteralArgumentBuilder<S> qip = QipCommands.<S>literal("qip")
@@ -69,10 +67,7 @@ public final class QipCommands {
     }
 
     private static int sendHelp() {
-        String toggleTargets = Config.isSingleElementHidingEnabled()
-                ? "main|secondary|axis|debug|coordinates|compass|clock|opposite|biome|weather"
-                : "main|secondary|axis|debug";
-        String usage = "Usage: /qip toggle <" + toggleTargets + "> | /qip set position <preset>";
+        String usage = "Usage: /qip toggle <main|secondary|axis|debug|" + String.join("|", Config.PANEL_KEYS) + "> | /qip set position <preset>";
         //? if >=1.21.6
         usage += WaypointCommands.USAGE;
         message(usage);

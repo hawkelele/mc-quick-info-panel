@@ -54,9 +54,7 @@ public class QuickInfoPanelConfigScreen extends Screen {
         this.config = original.copy();
 
         tabs.add(new GeneralTab(this, config, this::applyChanges));
-        if (Config.isSingleElementHidingEnabled()) {
-            tabs.add(new PanelsTab(config, this::applyChanges));
-        }
+        tabs.add(new PanelsTab(config, this::applyChanges));
         //? if >=1.21.6
         tabs.add(new WaypointsTab(this, this::validate));
         tabs.forEach(tab -> {

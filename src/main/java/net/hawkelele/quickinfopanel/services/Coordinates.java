@@ -10,6 +10,9 @@ import java.util.Map;
 import static java.util.Map.entry;
 
 public class Coordinates {
+    public static final String OVERWORLD = "minecraft:overworld";
+    public static final String NETHER = "minecraft:the_nether";
+
     private final PositionProvider positionProvider;
     private final DimensionProvider dimensionProvider;
 
@@ -19,13 +22,13 @@ public class Coordinates {
     }
 
     private static final Map<String, String> oppositeDimensions = Map.ofEntries(
-            entry("minecraft:overworld", "minecraft:the_nether"),
-            entry("minecraft:the_nether", "minecraft:overworld")
+            entry(OVERWORLD, NETHER),
+            entry(NETHER, OVERWORLD)
     );
 
     private static final Map<String, String> icons = Map.ofEntries(
-            entry("minecraft:overworld", "\uD83C\uDF33"),
-            entry("minecraft:the_nether", "\uD83D\uDD25")
+            entry(OVERWORLD, "\uD83C\uDF33"),
+            entry(NETHER, "\uD83D\uDD25")
     );
 
 
@@ -59,17 +62,8 @@ public class Coordinates {
         }
 
         double[] coordinates = positionProvider.getPosition();
-        String oppositeDimension = getOppositeDimension();
-
-        double scaleFactor = 0.125; // Overworld -> Nether
-        if (oppositeDimension.equals("minecraft:overworld")) {
-            scaleFactor = 8; // Nether -> Overworld
-        }
-        return new int[]{
-                (int) Math.floor(coordinates[0] * scaleFactor),
-                (int) Math.floor(coordinates[1]),
-                (int) Math.floor(coordinates[2] * scaleFactor)
-        };
+        BlockPos pos = convert(coordinates[0], coordinates[1], coordinates[2], getCurrentDimension(), getOppositeDimension());
+        return new int[]{pos.getX(), pos.getY(), pos.getZ()};
     }
 
     public String getDimensionIcon(String dimension) {
@@ -77,18 +71,18 @@ public class Coordinates {
     }
 
     public static BlockPos convert(BlockPos pos, String from, String to) {
-        if (from.equals(to)) {
-            return pos;
-        }
-        if (!to.equals(oppositeDimensions.get(from))) {
-            return null;
-        }
-        return to.equals("minecraft:overworld")
-                ? new BlockPos(pos.getX() * 8, pos.getY(), pos.getZ() * 8)
-                : new BlockPos(Math.floorDiv(pos.getX(), 8), pos.getY(), Math.floorDiv(pos.getZ(), 8));
+        return convert(pos.getX(), pos.getY(), pos.getZ(), from, to);
     }
 
-    // "x y z", or "x z" with y from origin; "~" and "~n" are relative to origin
+    // Scaled before flooring, so a precise position keeps its fraction
+    public static BlockPos convert(double x, double y, double z, String from, String to) {
+        if (!from.equals(to) && !to.equals(oppositeDimensions.get(from))) {
+            return null;
+        }
+        double scale = from.equals(to) ? 1 : to.equals(OVERWORLD) ? 8 : 0.125;
+        return BlockPos.containing(x * scale, y, z * scale);
+    }
+
     public static BlockPos parse(String text, BlockPos origin) {
         String[] parts = text.trim().split("\\s+");
         if (parts.length != 2 && parts.length != 3) {

@@ -6,8 +6,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import net.hawkelele.quickinfopanel.Constants;
-import net.hawkelele.quickinfopanel.network.SharedWaypointsClient;
-import net.hawkelele.quickinfopanel.network.SharedWaypointsServer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.world.level.storage.LevelResource;
@@ -16,6 +14,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
 import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -39,17 +38,7 @@ public class WaypointStore {
 
         try {
             List<Waypoint> waypoints = read(file);
-            boolean missingIds = false;
-            for (Waypoint waypoint : waypoints) {
-                if (waypoint.id == null || waypoint.id.isBlank()) {
-                    waypoint.id = UUID.randomUUID().toString();
-                    missingIds = true;
-                }
-            }
             waypoints.sort(Comparator.comparingLong(waypoint -> waypoint.created));
-            if (missingIds) {
-                save(minecraft, waypoints);
-            }
             return waypoints;
         } catch (Exception exception) {
             Constants.LOG.error("Failed to read waypoints from {}", file, exception);
@@ -87,6 +76,9 @@ public class WaypointStore {
         Waypoint[] read = json != null ? GSON.fromJson(json, Waypoint[].class) : null;
         List<Waypoint> waypoints = read != null ? new ArrayList<>(Arrays.asList(read)) : new ArrayList<>();
         waypoints.removeIf(waypoint -> waypoint == null);
+        // Hand-written files can leave ids out; taken from the content so they stay the same on every read
+        waypoints.stream().filter(waypoint -> waypoint.id == null || waypoint.id.isBlank()).forEach(waypoint -> waypoint.id =
+                UUID.nameUUIDFromBytes((waypoint.name + " " + waypoint.coordinates() + " " + waypoint.dimension).getBytes(StandardCharsets.UTF_8)).toString());
         return waypoints;
     }
 
@@ -96,16 +88,7 @@ public class WaypointStore {
             return;
         }
 
-        try {
-            Files.createDirectories(file.getParent());
-            try (Writer writer = Files.newBufferedWriter(file)) {
-                GSON.toJson(waypoints, writer);
-            }
-        } catch (IOException exception) {
-            Constants.LOG.error("Failed to save waypoints to {}", file, exception);
-        }
-        SharedWaypointsServer.checkNow();
-        SharedWaypointsClient.sendOwn(minecraft);
+        write(file, waypoints);
     }
 
     public static boolean isAvailable(Minecraft minecraft) {
@@ -157,13 +140,17 @@ public class WaypointStore {
         if (file == null) {
             return;
         }
+        write(file, ids);
+    }
+
+    private static void write(Path file, Object value) {
         try {
             Files.createDirectories(file.getParent());
             try (Writer writer = Files.newBufferedWriter(file)) {
-                GSON.toJson(ids, writer);
+                GSON.toJson(value, writer);
             }
         } catch (IOException exception) {
-            Constants.LOG.error("Failed to save shown shared waypoints to {}", file, exception);
+            Constants.LOG.error("Failed to save {}", file, exception);
         }
     }
 

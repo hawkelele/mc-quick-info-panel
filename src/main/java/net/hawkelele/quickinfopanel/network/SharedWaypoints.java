@@ -4,6 +4,7 @@ package net.hawkelele.quickinfopanel.network;
 import net.hawkelele.quickinfopanel.Constants;
 import net.hawkelele.quickinfopanel.data.Waypoint;
 import net.hawkelele.quickinfopanel.data.WaypointStore;
+import net.hawkelele.quickinfopanel.services.Coordinates;
 import net.minecraft.ChatFormatting;
 
 import java.util.ArrayList;
@@ -26,7 +27,7 @@ public class SharedWaypoints {
                 String name = ChatFormatting.stripFormatting(waypoint.name != null ? waypoint.name : "");
                 waypoint.name = name.length() > MAX_NAME_LENGTH ? name.substring(0, MAX_NAME_LENGTH) : name;
                 if (waypoint.dimension == null) {
-                    waypoint.dimension = "minecraft:overworld";
+                    waypoint.dimension = Coordinates.OVERWORLD;
                 }
                 sanitized.add(waypoint);
             }

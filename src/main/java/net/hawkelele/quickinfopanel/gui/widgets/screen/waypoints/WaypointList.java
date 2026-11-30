@@ -4,26 +4,23 @@ package net.hawkelele.quickinfopanel.gui.widgets.screen.waypoints;
 import net.hawkelele.quickinfopanel.Constants;
 import net.hawkelele.quickinfopanel.config.Config;
 import net.hawkelele.quickinfopanel.gui.widgets.screen.ListEntry;
+import net.hawkelele.quickinfopanel.gui.widgets.screen.TitleEntry;
 import net.hawkelele.quickinfopanel.data.Waypoint;
-import net.hawkelele.quickinfopanel.gui.Graphics;
 import net.hawkelele.quickinfopanel.network.SharedWaypointsClient;
-import net.hawkelele.quickinfopanel.services.waypoints.WaypointImporter;
 import net.hawkelele.quickinfopanel.services.waypoints.Waypoints;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
-public class WaypointList extends ContainerObjectSelectionList<WaypointList.Entry> {
-    static final String WAYPOINTS = "waypoints." + Constants.MOD_ID + ".";
+public class WaypointList extends ContainerObjectSelectionList<ListEntry> {
+    public static final String WAYPOINTS = "waypoints." + Constants.MOD_ID + ".";
     public static final int ROW_WIDTH = 400;
 
     private static Sort sort = Sort.CREATED;
@@ -33,7 +30,7 @@ public class WaypointList extends ContainerObjectSelectionList<WaypointList.Entr
     private final List<String> dimensions;
     private final Runnable onChange;
     private final Screen screen;
-    private final List<Entry> sharedEntries = new ArrayList<>();
+    private final Map<TitleEntry, List<WaypointRow>> sharedSections = new LinkedHashMap<>();
     private int sharedVersion = -1;
     private boolean sharedShown;
     private boolean safeEditMode = Config.read().safeWaypointEditMode;
@@ -52,9 +49,8 @@ public class WaypointList extends ContainerObjectSelectionList<WaypointList.Entr
         this.onChange = onChange;
         this.dimensions = loadedDimensions(minecraft);
         waypoints.forEach(waypoint -> addDimension(waypoint.dimension));
-        waypoints.forEach(waypoint -> addEntry(new WaypointRow(this, waypoint, false)));
         refreshShared();
-        sort(sort, descending);
+        showRows(waypoints.stream().map(waypoint -> new WaypointRow(this, waypoint, false)).toList());
     }
 
     public static Sort sort() {
@@ -65,20 +61,17 @@ public class WaypointList extends ContainerObjectSelectionList<WaypointList.Entr
         return descending;
     }
 
-    public void sort(Sort sort, boolean descending) {
-        WaypointList.sort = sort;
-        WaypointList.descending = descending;
-        Comparator<WaypointRow> comparator = switch (sort) {
-            case CREATED -> Comparator.comparingLong(row -> row.waypoint().created);
-            case NAME -> Comparator.comparing(row -> row.waypoint().name, String.CASE_INSENSITIVE_ORDER);
-            case DISTANCE -> Comparator.comparingDouble(row -> Waypoints.distanceSquared(minecraft, row.waypoint()));
-        };
-        List<WaypointRow> rows = ownRows();
-        rows.sort(descending ? comparator.reversed() : comparator);
-        showRows(rows);
+    public void nextSort() {
+        Sort[] values = Sort.values();
+        sort = values[(sort.ordinal() + 1) % values.length];
+        showRows(ownRows());
     }
 
-    // Rebuilds the shared section when the server sent new waypoints or the option changed
+    public void toggleOrder() {
+        descending = !descending;
+        showRows(ownRows());
+    }
+
     public void refreshShared() {
         boolean shown = Config.read().showSharedWaypoints;
         if (sharedVersion == SharedWaypointsClient.version() && sharedShown == shown) {
@@ -86,14 +79,16 @@ public class WaypointList extends ContainerObjectSelectionList<WaypointList.Entr
         }
         sharedVersion = SharedWaypointsClient.version();
         sharedShown = shown;
-        sharedEntries.clear();
+        sharedSections.clear();
         String owner = null;
+        List<WaypointRow> section = null;
         for (Waypoint waypoint : SharedWaypointsClient.received()) {
             if (!waypoint.owner.equals(owner)) {
                 owner = waypoint.owner;
-                sharedEntries.add(new Header(sharedTitle(owner)));
+                section = new ArrayList<>();
+                sharedSections.put(new TitleEntry(sharedTitle(owner), 6), section);
             }
-            sharedEntries.add(new WaypointRow(this, waypoint, true));
+            section.add(new WaypointRow(this, waypoint, true));
         }
         showRows(ownRows());
     }
@@ -104,7 +99,7 @@ public class WaypointList extends ContainerObjectSelectionList<WaypointList.Entr
             return;
         }
         this.safeEditMode = safeEditMode;
-        showRows(new ArrayList<>(ownRows().stream().map(row -> new WaypointRow(this, row.waypoint(), false)).toList()));
+        showRows(ownRows().stream().map(row -> new WaypointRow(this, row.waypoint(), false)).toList());
     }
 
     public boolean isValid() {
@@ -125,11 +120,12 @@ public class WaypointList extends ContainerObjectSelectionList<WaypointList.Entr
     }
 
     public int importWaypoints(List<Waypoint> imported) {
-        for (Waypoint waypoint : WaypointImporter.addTo(waypoints, imported)) {
+        List<WaypointRow> rows = ownRows();
+        for (Waypoint waypoint : Waypoints.importInto(waypoints, imported)) {
             addDimension(waypoint.dimension);
-            addEntry(new WaypointRow(this, waypoint, false));
+            rows.add(new WaypointRow(this, waypoint, false));
         }
-        sort(sort, descending);
+        showRows(rows);
         onChange.run();
         return imported.size();
     }
@@ -177,10 +173,25 @@ public class WaypointList extends ContainerObjectSelectionList<WaypointList.Entr
         return rows;
     }
 
+    // Each section is sorted on its own, so shared waypoints stay under their owner
     private void showRows(List<WaypointRow> rows) {
-        List<Entry> entries = new ArrayList<>(rows);
-        entries.addAll(sharedEntries);
+        List<ListEntry> entries = new ArrayList<>(sorted(rows));
+        sharedSections.forEach((title, section) -> {
+            entries.add(title);
+            entries.addAll(sorted(section));
+        });
         replaceEntries(entries);
+    }
+
+    private List<WaypointRow> sorted(List<WaypointRow> rows) {
+        Comparator<WaypointRow> comparator = switch (sort) {
+            case CREATED -> Comparator.comparingLong(row -> row.waypoint().created);
+            case NAME -> Comparator.comparing(row -> row.waypoint().name, String.CASE_INSENSITIVE_ORDER);
+            case DISTANCE -> Comparator.comparingDouble(row -> Waypoints.distanceSquared(minecraft, row.waypoint()));
+        };
+        List<WaypointRow> sorted = new ArrayList<>(rows);
+        sorted.sort(descending ? comparator.reversed() : comparator);
+        return sorted;
     }
 
     private Component sharedTitle(String owner) {
@@ -210,31 +221,5 @@ public class WaypointList extends ContainerObjectSelectionList<WaypointList.Entr
         return dimensions;
     }
 
-    public abstract static class Entry extends ListEntry<Entry> {
-    }
-
-    private static class Header extends Entry {
-        private final Component title;
-
-        Header(Component title) {
-            this.title = title.copy().withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD);
-        }
-
-        @Override
-        protected void draw(GuiGraphicsExtractor graphics, int x, int y, int width, int mouseX, int mouseY, float partialTick) {
-            int textWidth = Minecraft.getInstance().font.width(title);
-            Graphics.text(graphics, Minecraft.getInstance().font, title, x + (width - textWidth) / 2, y + 6, 0xFFFFFFFF);
-        }
-
-        @Override
-        public List<? extends GuiEventListener> children() {
-            return List.of();
-        }
-
-        @Override
-        public List<? extends NarratableEntry> narratables() {
-            return List.of();
-        }
-    }
 }
 //?}

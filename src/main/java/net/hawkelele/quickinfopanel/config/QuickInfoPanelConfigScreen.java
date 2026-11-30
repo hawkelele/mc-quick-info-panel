@@ -24,7 +24,6 @@ import net.minecraft.network.chat.Component;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 
 public class QuickInfoPanelConfigScreen extends Screen {
@@ -37,11 +36,11 @@ public class QuickInfoPanelConfigScreen extends Screen {
     private final TabManager tabManager = new TabManager(this::addRenderableWidget, this::removeWidget);
     // Built once, so unsaved waypoint edits survive the screen being rebuilt on resize
     private final List<Tab> tabs = new ArrayList<>();
+    private final List<ConfigTab> configTabs = new ArrayList<>();
     private TabNavigationBar tabNavigationBar;
     private Button doneButton;
     private boolean openOnWaypoints = false;
 
-    // Opens on the last tab, which is Waypoints
     public static QuickInfoPanelConfigScreen waypoints(Screen parent) {
         QuickInfoPanelConfigScreen screen = new QuickInfoPanelConfigScreen(parent);
         screen.openOnWaypoints = true;
@@ -51,8 +50,8 @@ public class QuickInfoPanelConfigScreen extends Screen {
     public QuickInfoPanelConfigScreen(Screen parent) {
         super(Component.translatable("title." + Constants.MOD_ID + ".config"));
         this.parent = parent;
-        this.original = copyOf(Config.read());
-        this.config = copyOf(original);
+        this.original = Config.read().copy();
+        this.config = original.copy();
 
         tabs.add(new GeneralTab(this, config, this::applyChanges));
         if (Config.isSingleElementHidingEnabled()) {
@@ -60,6 +59,11 @@ public class QuickInfoPanelConfigScreen extends Screen {
         }
         //? if >=1.21.6
         tabs.add(new WaypointsTab(this, this::validate));
+        tabs.forEach(tab -> {
+            if (tab instanceof ConfigTab configTab) {
+                configTabs.add(configTab);
+            }
+        });
     }
 
     @Override
@@ -104,7 +108,7 @@ public class QuickInfoPanelConfigScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
-        configTabs().forEach(ConfigTab::tick);
+        configTabs.forEach(ConfigTab::tick);
     }
 
     // Ctrl+Tab and Ctrl+number switch tabs, like the vanilla tabbed screens
@@ -144,23 +148,19 @@ public class QuickInfoPanelConfigScreen extends Screen {
 
     @Override
     public void onClose() {
-        configTabs().forEach(ConfigTab::save);
+        configTabs.forEach(ConfigTab::save);
         ScreenUtils.open(parent);
     }
 
     @Override
     public void onFilesDrop(List<Path> files) {
-        configTabs().forEach(tab -> tab.filesDropped(files));
+        configTabs.forEach(tab -> tab.filesDropped(files));
     }
 
     private void validate() {
         if (doneButton != null) {
-            doneButton.active = configTabs().stream().allMatch(ConfigTab::isValid);
+            doneButton.active = configTabs.stream().allMatch(ConfigTab::isValid);
         }
-    }
-
-    private List<ConfigTab> configTabs() {
-        return tabs.stream().filter(tab -> tab instanceof ConfigTab).map(tab -> (ConfigTab) tab).toList();
     }
 
     private void revertAndClose() {
@@ -175,25 +175,10 @@ public class QuickInfoPanelConfigScreen extends Screen {
     private static void write(Config values) {
         try {
             // A copy, so the stored config never aliases the one this screen keeps editing
-            Config.write(copyOf(values));
+            Config.write(values.copy());
         } catch (IOException exception) {
             Constants.LOG.error("Failed to write config", exception);
         }
     }
 
-    private static Config copyOf(Config source) {
-        Config copy = new Config();
-        copy.displayMainPanel = source.displayMainPanel;
-        copy.displaySecondaryPanel = source.displaySecondaryPanel;
-        copy.layout = source.layout;
-        copy.showCompassAxis = source.showCompassAxis;
-        copy.enableWaypoints = source.enableWaypoints;
-        copy.showConvertedWaypoints = source.showConvertedWaypoints;
-        copy.showSharedWaypoints = source.showSharedWaypoints;
-        copy.shareLanWaypoints = source.shareLanWaypoints;
-        copy.safeWaypointEditMode = source.safeWaypointEditMode;
-        copy.debugBounds = source.debugBounds;
-        copy.panels = new LinkedHashMap<>(source.panels);
-        return copy;
-    }
 }

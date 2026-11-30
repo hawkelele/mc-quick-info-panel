@@ -4,7 +4,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 
 // A list row that draws itself at its own position, whatever the version calls the render method
-public abstract class ListEntry<E extends ListEntry<E>> extends ContainerObjectSelectionList.Entry<E> {
+public abstract class ListEntry extends ContainerObjectSelectionList.Entry<ListEntry> {
     //? if >=26.1 {
     @Override
     public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {

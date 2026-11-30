@@ -1,7 +1,6 @@
 package net.hawkelele.quickinfopanel.gui.widgets.screen;
 
 import net.hawkelele.quickinfopanel.gui.Graphics;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -12,7 +11,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-public class SettingsList extends ContainerObjectSelectionList<SettingsList.Entry> {
+public class SettingsList extends ContainerObjectSelectionList<ListEntry> {
     private static final int ROW_WIDTH = 280;
 
     public SettingsList(Minecraft minecraft) {
@@ -25,7 +24,7 @@ public class SettingsList extends ContainerObjectSelectionList<SettingsList.Entr
     }
 
     public SettingsList section(Component title) {
-        addEntry(new Section(title));
+        addEntry(new TitleEntry(title, 10));
         return this;
     }
 
@@ -34,33 +33,7 @@ public class SettingsList extends ContainerObjectSelectionList<SettingsList.Entr
         return this;
     }
 
-    public abstract class Entry extends ListEntry<Entry> {
-    }
-
-    private class Section extends Entry {
-        private final Component title;
-
-        Section(Component title) {
-            this.title = title.copy().withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD);
-        }
-
-        @Override
-        protected void draw(GuiGraphicsExtractor graphics, int x, int y, int width, int mouseX, int mouseY, float partialTick) {
-            Graphics.text(graphics, minecraft.font, title, x + (width - minecraft.font.width(title)) / 2, y + 10, 0xFFFFFFFF);
-        }
-
-        @Override
-        public List<? extends GuiEventListener> children() {
-            return List.of();
-        }
-
-        @Override
-        public List<? extends NarratableEntry> narratables() {
-            return List.of();
-        }
-    }
-
-    private class Option extends Entry {
+    private class Option extends ListEntry {
         private final Component label;
         private final AbstractWidget control;
 

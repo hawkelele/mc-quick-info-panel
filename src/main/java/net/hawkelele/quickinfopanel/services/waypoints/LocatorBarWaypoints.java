@@ -4,7 +4,6 @@ package net.hawkelele.quickinfopanel.services.waypoints;
 import net.hawkelele.quickinfopanel.Constants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.waypoints.ClientWaypointManager;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.waypoints.TrackedWaypoint;
 import net.minecraft.world.waypoints.Waypoint;
@@ -32,7 +31,7 @@ public class LocatorBarWaypoints {
             Waypoint.Icon icon = new Waypoint.Icon();
             icon.style = STYLE;
             icon.color = Optional.of(marker.color());
-            TrackedWaypoint tracked = TrackedWaypoint.setPosition(marker.id(), icon, new BlockPos(marker.x(), marker.y(), marker.z()));
+            TrackedWaypoint tracked = TrackedWaypoint.setPosition(marker.id(), icon, marker.pos());
             manager.trackWaypoint(tracked);
             TRACKED.add(tracked);
         }

@@ -5,7 +5,6 @@ import net.hawkelele.quickinfopanel.config.Config;
 import net.hawkelele.quickinfopanel.data.Waypoint;
 import net.hawkelele.quickinfopanel.data.WaypointStore;
 import net.hawkelele.quickinfopanel.network.SharedWaypointsClient;
-import net.hawkelele.quickinfopanel.providers.client.PlayerDimensionProvider;
 import net.hawkelele.quickinfopanel.services.Coordinates;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -16,41 +15,34 @@ import java.util.UUID;
 
 public class WaypointMarkers {
     private static final int CONVERTED_ALPHA = 0x50;
-    private static final PlayerDimensionProvider dimensionProvider = new PlayerDimensionProvider();
-
-    private static final List<Marker> MARKERS = new ArrayList<>();
     private static String markersDimension;
 
-    public record Marker(UUID id, int x, int y, int z, int color) {
-    }
-
-    public static List<Marker> markers() {
-        return MARKERS;
+    public record Marker(UUID id, BlockPos pos, int color) {
     }
 
     public static void tick(Minecraft minecraft) {
-        if (minecraft.level != null && !dimensionProvider.getDimension().equals(markersDimension)) {
+        if (minecraft.level != null && !Waypoints.currentDimension().equals(markersDimension)) {
             refresh(minecraft);
         }
     }
 
     public static void refresh(Minecraft minecraft) {
-        MARKERS.clear();
-        markersDimension = minecraft.level != null ? dimensionProvider.getDimension() : null;
+        List<Marker> markers = new ArrayList<>();
+        markersDimension = minecraft.level != null ? Waypoints.currentDimension() : null;
         if (Config.read().displayMainPanel && Config.read().enableWaypoints && markersDimension != null) {
-            addMarkers(minecraft);
+            addMarkers(minecraft, markers);
         }
-        LocatorBarWaypoints.show(minecraft, MARKERS);
+        LocatorBarWaypoints.show(minecraft, markers);
     }
 
-    private static void addMarkers(Minecraft minecraft) {
+    private static void addMarkers(Minecraft minecraft, List<Marker> markers) {
         List<Waypoint> waypoints = WaypointStore.load(minecraft);
         waypoints.addAll(SharedWaypointsClient.received());
 
         boolean[] passes = Config.read().showConvertedWaypoints ? new boolean[]{false, true} : new boolean[]{false};
         for (boolean converted : passes) {
             for (Waypoint waypoint : waypoints) {
-                if (MARKERS.size() >= Waypoints.VISIBLE_LIMIT) {
+                if (markers.size() >= Waypoints.VISIBLE_LIMIT) {
                     return;
                 }
                 if (!waypoint.visible || converted == markersDimension.equals(waypoint.dimension)) {
@@ -62,7 +54,7 @@ public class WaypointMarkers {
                 }
 
                 int color = WaypointColors.argb(waypoint);
-                MARKERS.add(new Marker(waypoint.uuid(), pos.getX(), pos.getY(), pos.getZ(), converted ? (CONVERTED_ALPHA << 24) | (color & 0xFFFFFF) : color));
+                markers.add(new Marker(waypoint.uuid(), pos, converted ? (CONVERTED_ALPHA << 24) | (color & 0xFFFFFF) : color));
             }
         }
     }

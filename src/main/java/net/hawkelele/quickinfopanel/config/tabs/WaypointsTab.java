@@ -26,15 +26,15 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
+import static net.hawkelele.quickinfopanel.gui.widgets.screen.waypoints.WaypointList.WAYPOINTS;
+
 public class WaypointsTab extends GridLayoutTab implements ConfigTab {
-    private static final String WAYPOINTS = "waypoints." + Constants.MOD_ID + ".";
     private static final int HEADER_HEIGHT = 24;
     private static final int FOOTER_HEIGHT = 28;
     private static final int COUNTER_WIDTH = 70;
 
     private final Minecraft minecraft = Minecraft.getInstance();
     private final Runnable onValidityChange;
-    
     private final List<Waypoint> waypoints;
     private WaypointList waypointList;
     private StringWidget visibleCounter;
@@ -62,12 +62,11 @@ public class WaypointsTab extends GridLayoutTab implements ConfigTab {
         sorting.addChild(new StringWidget(font.width(sortText) + 2, 20, sortText, font));
         int sortWidth = Arrays.stream(WaypointList.Sort.values()).mapToInt(value -> font.width(sortName(value))).max().orElse(0) + 12;
         sorting.addChild(Button.builder(sortName(WaypointList.sort()), button -> {
-            WaypointList.Sort[] values = WaypointList.Sort.values();
-            waypointList.sort(values[(WaypointList.sort().ordinal() + 1) % values.length], WaypointList.descending());
+            waypointList.nextSort();
             button.setMessage(sortName(WaypointList.sort()));
         }).size(sortWidth, 20).build());
         Button order = sorting.addChild(Button.builder(orderIcon(), button -> {
-            waypointList.sort(WaypointList.sort(), !WaypointList.descending());
+            waypointList.toggleOrder();
             button.setMessage(orderIcon());
             button.setTooltip(orderTooltip());
         }).size(20, 20).build());

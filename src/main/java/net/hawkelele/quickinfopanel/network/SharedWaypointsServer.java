@@ -1,9 +1,7 @@
 package net.hawkelele.quickinfopanel.network;
 
 //? if >=1.21.6 {
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import com.google.gson.Gson;
 import net.hawkelele.quickinfopanel.Constants;
 import net.hawkelele.quickinfopanel.config.Config;
 import net.hawkelele.quickinfopanel.data.Waypoint;
@@ -20,7 +18,6 @@ import java.nio.file.Paths;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import static net.hawkelele.quickinfopanel.network.SharedWaypoints.HOST;
 import static net.hawkelele.quickinfopanel.network.SharedWaypoints.MAX_LENGTH;
@@ -29,12 +26,11 @@ import static net.hawkelele.quickinfopanel.network.SharedWaypoints.NONE;
 public class SharedWaypointsServer {
     private static final Path SERVER_FILE = Paths.get("config/quickinfopanel/server_waypoints.json");
     private static final int CHECK_TICKS = 20;
+    private static final Gson GSON = new Gson();
 
     private static int ticks = 0;
     private static boolean checkNow = false;
     private static boolean changed = false;
-    private static Path checkedFile;
-    private static long checkedTime = -1;
     private static String fileJson = NONE;
 
     private static final Map<String, String> GUESTS = new LinkedHashMap<>();
@@ -47,31 +43,20 @@ public class SharedWaypointsServer {
         if (!server.isPublished() && !GUESTS.isEmpty()) {
             GUESTS.clear();
         }
-        Path file = source(server);
-        long time = modifiedTime(file);
-        if (checkNow || !Objects.equals(file, checkedFile) || time != checkedTime) {
+        // Only the dedicated server's file is edited by hand; the LAN host's saves call checkNow
+        if (checkNow || server.isDedicatedServer()) {
             checkNow = false;
-            checkedFile = file;
-            checkedTime = time;
-            String current = read(file);
-            if (!current.equals(fileJson)) {
-                fileJson = current;
-                changed = true;
-            }
+            reload(server);
         }
         if (changed) {
             changed = false;
-            Map<String, JsonElement> owners = owners();
+            Map<String, List<Waypoint>> owners = owners();
             server.getPlayerList().getPlayers().forEach(player -> send(player, owners));
         }
     }
 
     public static void join(MinecraftServer server, ServerPlayer player) {
-        String current = read(source(server));
-        if (!current.equals(fileJson)) {
-            fileJson = current;
-            changed = true;
-        }
+        reload(server);
         // The joining player isn't in the player list yet when this runs
         send(player, owners());
     }
@@ -99,28 +84,32 @@ public class SharedWaypointsServer {
         checkNow = true;
     }
 
-    private static Map<String, JsonElement> owners() {
-        Map<String, JsonElement> owners = new LinkedHashMap<>();
+    private static void reload(MinecraftServer server) {
+        String current = read(source(server));
+        if (!current.equals(fileJson)) {
+            fileJson = current;
+            changed = true;
+        }
+    }
+
+    private static Map<String, List<Waypoint>> owners() {
+        Map<String, List<Waypoint>> owners = new LinkedHashMap<>();
         addOwner(owners, HOST, fileJson);
         GUESTS.forEach((name, json) -> addOwner(owners, name, json));
         return owners;
     }
 
-    private static void addOwner(Map<String, JsonElement> owners, String owner, String json) {
+    private static void addOwner(Map<String, List<Waypoint>> owners, String owner, String json) {
         List<Waypoint> waypoints = SharedWaypoints.sanitize(json);
         if (!waypoints.isEmpty()) {
-            owners.put(owner, JsonParser.parseString(WaypointStore.toJson(waypoints)));
+            owners.put(owner, waypoints);
         }
     }
 
-    private static void send(ServerPlayer player, Map<String, JsonElement> owners) {
-        JsonObject json = new JsonObject();
-        owners.forEach((owner, waypoints) -> {
-            if (!owner.equals(player.getName().getString())) {
-                json.add(owner, waypoints);
-            }
-        });
-        String text = json.toString();
+    private static void send(ServerPlayer player, Map<String, List<Waypoint>> owners) {
+        Map<String, List<Waypoint>> others = new LinkedHashMap<>(owners);
+        others.remove(player.getName().getString());
+        String text = GSON.toJson(others);
         if (text.length() > MAX_LENGTH) {
             Constants.LOG.warn("Not sharing waypoints with {}: they're over {} characters", player.getName().getString(), MAX_LENGTH);
             return;
@@ -131,14 +120,6 @@ public class SharedWaypointsServer {
     private static Path source(MinecraftServer server) {
         return server.isDedicatedServer() ? SERVER_FILE
                 : server.isPublished() && Config.read().shareLanWaypoints ? WaypointStore.worldFile(server.getWorldPath(LevelResource.ROOT)) : null;
-    }
-
-    private static long modifiedTime(Path file) {
-        try {
-            return file != null && Files.exists(file) ? Files.getLastModifiedTime(file).toMillis() : -1;
-        } catch (IOException exception) {
-            return -1;
-        }
     }
 
     private static String read(Path file) {

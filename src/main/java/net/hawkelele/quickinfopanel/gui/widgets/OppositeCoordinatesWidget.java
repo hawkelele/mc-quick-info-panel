@@ -20,8 +20,8 @@ public class OppositeCoordinatesWidget extends Layout {
     }
 
     private static final Map<String, ChatFormatting> colors = Map.ofEntries(
-            entry("minecraft:overworld", ChatFormatting.GREEN),
-            entry("minecraft:the_nether", ChatFormatting.GOLD)
+            entry(Coordinates.OVERWORLD, ChatFormatting.GREEN),
+            entry(Coordinates.NETHER, ChatFormatting.GOLD)
     );
 
     public OppositeCoordinatesWidget() {

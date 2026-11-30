@@ -5,20 +5,9 @@ import net.hawkelele.quickinfopanel.config.Config;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
-import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 public class PanelsTab extends SettingsTab {
-    // Panel key -> translation suffix of its description ("clock" is described as "time")
-    private static final Map<String, String> PANEL_DESCRIPTIONS = Map.of(
-            "coordinates", "coordinates",
-            "compass", "compass",
-            "clock", "time",
-            "opposite", "opposite",
-            "biome", "biome",
-            "weather", "weather"
-    );
-
     private static final List<String> MAIN_PANEL = List.of("coordinates", "compass", "clock");
     private static final List<String> SECONDARY_PANEL = List.of("opposite", "biome", "weather");
 
@@ -32,7 +21,7 @@ public class PanelsTab extends SettingsTab {
 
     private void addPanel(Config config, String key, BooleanSupplier shown) {
         list.option(Component.translatable(Constants.MOD_ID + ".configuration.panels." + key),
-                enabledWhen(toggle(SETTINGS + "panels." + PANEL_DESCRIPTIONS.getOrDefault(key, key) + ".description",
+                enabledWhen(toggle(SETTINGS + "panels." + (key.equals("clock") ? "time" : key) + ".description",
                         () -> config.panels.getOrDefault(key, true), value -> config.panels.put(key, value)), shown));
     }
 }

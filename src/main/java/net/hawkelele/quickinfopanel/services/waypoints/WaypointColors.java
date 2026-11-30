@@ -10,7 +10,7 @@ import java.util.Locale;
 
 public class WaypointColors {
     public static final List<String> PALETTE = Arrays.stream(DyeColor.values())
-            .map(dye -> String.format("#%06X", diffuseColor(dye)))
+            .map(dye -> String.format("#%06X", dye.getTextureDiffuseColor() & 0xFFFFFF))
             .toList();
 
     public static String forIndex(int index) {
@@ -48,10 +48,6 @@ public class WaypointColors {
 
     private static int dyeIndex(String color) {
         return color != null ? PALETTE.indexOf(color.toUpperCase(Locale.ROOT)) : -1;
-    }
-
-    private static int diffuseColor(DyeColor dye) {
-        return dye.getTextureDiffuseColor() & 0xFFFFFF;
     }
 }
 //?}

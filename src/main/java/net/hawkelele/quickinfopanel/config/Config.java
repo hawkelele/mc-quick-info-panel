@@ -1,13 +1,7 @@
 package net.hawkelele.quickinfopanel.config;
 
-//? if >=1.21.6 {
-import net.hawkelele.quickinfopanel.network.SharedWaypointsClient;
-import net.hawkelele.quickinfopanel.network.SharedWaypointsServer;
-import net.hawkelele.quickinfopanel.services.waypoints.WaypointMarkers;
-import net.minecraft.client.Minecraft;
-//?}
-
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +22,7 @@ public class Config {
     public boolean safeWaypointEditMode = false;
     public boolean debugBounds = false;
 
+    private static final List<Runnable> LISTENERS = new ArrayList<>();
     private static Config latestConfig;
 
     public static Config read() {
@@ -41,7 +36,7 @@ public class Config {
         Config current = read();
         latestConfig = normalize(change.apply(current));
         ConfigStore.save(latestConfig);
-        refreshWaypoints();
+        LISTENERS.forEach(Runnable::run);
     }
 
     public static void write(Config config) throws IOException {
@@ -50,7 +45,27 @@ public class Config {
 
     public static void refresh(Config config) {
         latestConfig = normalize(config);
-        refreshWaypoints();
+        LISTENERS.forEach(Runnable::run);
+    }
+
+    public static void onChange(Runnable listener) {
+        LISTENERS.add(listener);
+    }
+
+    public Config copy() {
+        Config copy = new Config();
+        copy.displayMainPanel = displayMainPanel;
+        copy.displaySecondaryPanel = displaySecondaryPanel;
+        copy.layout = layout;
+        copy.showCompassAxis = showCompassAxis;
+        copy.enableWaypoints = enableWaypoints;
+        copy.showConvertedWaypoints = showConvertedWaypoints;
+        copy.showSharedWaypoints = showSharedWaypoints;
+        copy.shareLanWaypoints = shareLanWaypoints;
+        copy.safeWaypointEditMode = safeWaypointEditMode;
+        copy.debugBounds = debugBounds;
+        copy.panels = new LinkedHashMap<>(panels);
+        return copy;
     }
 
     public static boolean isSingleElementHidingEnabled() {
@@ -59,19 +74,6 @@ public class Config {
 
     public static boolean isPanelEnabled(String key) {
         return !isSingleElementHidingEnabled() || read().panels.getOrDefault(key, true);
-    }
-
-    private static void refreshWaypoints() {
-        //? if >=1.21.6 {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft != null) {
-            minecraft.execute(() -> {
-                WaypointMarkers.refresh(minecraft);
-                SharedWaypointsClient.sendOwn(minecraft);
-            });
-        }
-        SharedWaypointsServer.checkNow();
-        //?}
     }
 
     private static Config normalize(Config config) {

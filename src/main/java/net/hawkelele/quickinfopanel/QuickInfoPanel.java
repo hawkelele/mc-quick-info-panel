@@ -87,7 +87,7 @@ public class QuickInfoPanel {
         CommandsRegistry.registerCommands();
         //? if >=1.21.6 {
         WaypointsRegistry.registerWaypointsRefreshCallback();
-        WaypointsRegistry.registerWaypointsShortcut();
+        WaypointsRegistry.registerConfigListener();
         SharingRegistry.registerSharingClient();
         //?}
     }

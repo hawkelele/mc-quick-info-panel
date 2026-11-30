@@ -12,17 +12,17 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.hawkelele.quickinfopanel.Constants;
 import net.hawkelele.quickinfopanel.config.Config;
 import net.hawkelele.quickinfopanel.config.LayoutPreset;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+
+import static net.hawkelele.quickinfopanel.gui.utils.ChatUtils.error;
+import static net.hawkelele.quickinfopanel.gui.utils.ChatUtils.message;
 
 public final class QipCommands {
     private QipCommands() {
@@ -111,24 +111,6 @@ public final class QipCommands {
             error("Failed to save config.");
         }
         return 1;
-    }
-
-    static void message(String text) {
-        send(Component.literal(text));
-    }
-
-    static void error(String text) {
-        send(Component.literal(text).withStyle(ChatFormatting.RED));
-    }
-
-    private static void send(Component component) {
-        if (Minecraft.getInstance().player != null) {
-            //? if >=26.1 {
-            Minecraft.getInstance().player.sendSystemMessage(component);
-            //?} else {
-            /*Minecraft.getInstance().player.displayClientMessage(component, false);
-            *///?}
-        }
     }
 
     private static <S> CompletableFuture<Suggestions> suggestPresets(CommandContext<S> ctx, SuggestionsBuilder builder) throws CommandSyntaxException {

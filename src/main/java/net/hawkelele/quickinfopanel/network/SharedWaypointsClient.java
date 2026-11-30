@@ -45,7 +45,7 @@ public class SharedWaypointsClient {
             Constants.LOG.error("Failed to read shared waypoints", exception);
         }
         shown = WaypointStore.loadShownShared(minecraft);
-        RECEIVED.forEach(waypoint -> waypoint.visible = shown.contains(key(waypoint)));
+        RECEIVED.forEach(waypoint -> waypoint.visible = shown.contains(waypoint.key()));
         version++;
         WaypointMarkers.refresh(minecraft);
     }
@@ -76,24 +76,15 @@ public class SharedWaypointsClient {
         return Config.read().showSharedWaypoints ? RECEIVED : List.of();
     }
 
-    public static long shownCount() {
-        return Waypoints.visibleCount(received());
-    }
-
     public static void setShown(Minecraft minecraft, Waypoint waypoint, boolean value) {
         waypoint.visible = value;
         if (value) {
-            shown.add(key(waypoint));
+            shown.add(waypoint.key());
         } else {
-            shown.remove(key(waypoint));
+            shown.remove(waypoint.key());
         }
         WaypointStore.saveShownShared(minecraft, shown);
         WaypointMarkers.refresh(minecraft);
-    }
-
-    private static String key(Waypoint waypoint) {
-        String id = waypoint.id != null ? waypoint.id : waypoint.name;
-        return waypoint.owner == null || waypoint.owner.isEmpty() ? id : waypoint.owner + "/" + id;
     }
 }
 //?}

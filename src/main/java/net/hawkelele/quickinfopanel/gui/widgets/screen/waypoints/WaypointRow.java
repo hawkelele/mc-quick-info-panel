@@ -5,6 +5,7 @@ import net.hawkelele.quickinfopanel.Constants;
 import net.hawkelele.quickinfopanel.config.Config;
 import net.hawkelele.quickinfopanel.data.Waypoint;
 import net.hawkelele.quickinfopanel.gui.Graphics;
+import net.hawkelele.quickinfopanel.gui.widgets.screen.ListEntry;
 import net.hawkelele.quickinfopanel.network.SharedWaypointsClient;
 import net.hawkelele.quickinfopanel.services.Coordinates;
 import net.hawkelele.quickinfopanel.services.waypoints.WaypointColors;
@@ -31,7 +32,7 @@ import java.util.List;
 
 import static net.hawkelele.quickinfopanel.gui.widgets.screen.waypoints.WaypointList.WAYPOINTS;
 
-public class WaypointRow extends WaypointList.Entry {
+public class WaypointRow extends ListEntry {
     private static final Identifier MARKER = Constants.id("textures/gui/sprites/hud/locator_bar_dot/banner.png");
     private static final String EYE = "👁";
     private static final String TRASH = "🗑";
@@ -50,7 +51,8 @@ public class WaypointRow extends WaypointList.Entry {
     private final Button visibility;
     private final Button edit;
     private final Button remove;
-    private final Button copy;
+    private final PlainCell nameCell;
+    private final PlainCell coordinatesCell;
     private final List<AbstractWidget> widgets = new ArrayList<>();
     private boolean editing;
     private boolean nameValid = true;
@@ -78,15 +80,13 @@ public class WaypointRow extends WaypointList.Entry {
 
         coordinates = new EditBox(minecraft.font, 90, 20, Component.translatable(WAYPOINTS + "coordinates"));
         coordinates.setMaxLength(64);
-        coordinates.setValue(waypoint.x + " " + waypoint.y + " " + waypoint.z);
+        coordinates.setValue(waypoint.coordinates());
         coordinates.setTooltip(Tooltip.create(Component.translatable(WAYPOINTS + "coordinates.hint")));
         coordinates.setResponder(value -> {
-            BlockPos pos = Coordinates.parse(value, minecraft.player != null ? minecraft.player.blockPosition() : null);
+            BlockPos pos = Waypoints.parsePosition(minecraft, value);
             coordinatesValid = pos != null;
             if (coordinatesValid) {
-                waypoint.x = pos.getX();
-                waypoint.y = pos.getY();
-                waypoint.z = pos.getZ();
+                waypoint.setPosition(pos);
             }
             coordinates.setTextColor(coordinatesValid ? EditBox.DEFAULT_TEXT_COLOR : INVALID_TEXT_COLOR);
             list.changed();
@@ -117,9 +117,9 @@ public class WaypointRow extends WaypointList.Entry {
                 .tooltip(Tooltip.create(Component.translatable(WAYPOINTS + "remove")))
                 .build();
 
-        // Never drawn: it only catches clicks on the plain text coordinates
-        copy = Button.builder(Component.translatable(WAYPOINTS + "copy"),
-                button -> minecraft.keyboardHandler.setClipboard(coordinatesText())).build();
+        nameCell = new PlainCell(name, () -> waypoint.name, null, null);
+        coordinatesCell = new PlainCell(coordinates, waypoint::coordinates, Component.translatable(WAYPOINTS + "copy"),
+                () -> minecraft.keyboardHandler.setClipboard(waypoint.coordinates()));
 
         widgets.addAll(List.of(visibility, color, name, coordinates, dimension));
         if (safeMode) {
@@ -175,10 +175,6 @@ public class WaypointRow extends WaypointList.Entry {
         return true;
     }
 
-    private String coordinatesText() {
-        return waypoint.x + " " + waypoint.y + " " + waypoint.z;
-    }
-
     private void stepColor(int step) {
         waypoint.color = WaypointColors.step(waypoint.color, step);
         changed();
@@ -224,20 +220,14 @@ public class WaypointRow extends WaypointList.Entry {
             widget.setY(y);
             left += widget.getWidth() + 4;
         }
-        copy.setRectangle(coordinates.getWidth(), coordinates.getHeight(), coordinates.getX(), coordinates.getY());
         for (AbstractWidget widget : children()) {
-            if (widget != copy) {
+            if (widget != coordinatesCell.clickArea()) {
                 Graphics.renderWidget(graphics, widget, mouseX, mouseY, partialTick);
             }
         }
         if (!editing) {
-            text(graphics, waypoint.name, name);
-            text(graphics, coordinatesText(), coordinates);
-            if (name.isMouseOver(mouseX, mouseY)) {
-                graphics.setTooltipForNextFrame(minecraft.font, Component.literal(waypoint.name), mouseX, mouseY);
-            } else if (coordinates.isMouseOver(mouseX, mouseY)) {
-                graphics.setTooltipForNextFrame(minecraft.font, Component.translatable(WAYPOINTS + "copy"), mouseX, mouseY);
-            }
+            nameCell.draw(graphics, mouseX, mouseY);
+            coordinatesCell.draw(graphics, mouseX, mouseY);
         }
 
         Graphics.blitTinted(graphics, MARKER, color.getX() + 6, color.getY() + 6, 8, WaypointColors.argb(waypoint));
@@ -250,21 +240,13 @@ public class WaypointRow extends WaypointList.Entry {
         }
     }
 
-    // Aligned with where the edit box text would be
-    private void text(GuiGraphicsExtractor graphics, String text, EditBox slot) {
-        int maxWidth = slot.getWidth() - 8;
-        String shown = minecraft.font.width(text) <= maxWidth ? text
-                : minecraft.font.plainSubstrByWidth(text, maxWidth - minecraft.font.width("...")) + "...";
-        Graphics.text(graphics, minecraft.font, Component.literal(shown), slot.getX() + 4, slot.getY() + 6, EditBox.DEFAULT_TEXT_COLOR);
-    }
-
     @Override
     public List<AbstractWidget> children() {
         if (editing) {
             return widgets;
         }
-        List<AbstractWidget> shown = new ArrayList<>(List.of(visibility, copy));
-        shown.addAll(widgets.subList(widgets.indexOf(dimension) + 1, widgets.size()));
+        List<AbstractWidget> shown = new ArrayList<>(List.of(visibility, coordinatesCell.clickArea()));
+        widgets.stream().filter(widget -> widget == edit || widget == remove).forEach(shown::add);
         return shown;
     }
 
@@ -275,8 +257,8 @@ public class WaypointRow extends WaypointList.Entry {
 
     private static ItemStack dimensionIcon(String dimension) {
         return new ItemStack(switch (dimension) {
-            case "minecraft:overworld" -> Items.GRASS_BLOCK;
-            case "minecraft:the_nether" -> Items.NETHERRACK;
+            case Coordinates.OVERWORLD -> Items.GRASS_BLOCK;
+            case Coordinates.NETHER -> Items.NETHERRACK;
             case "minecraft:the_end" -> Items.END_STONE;
             default -> Items.ENDER_PEARL;
         });

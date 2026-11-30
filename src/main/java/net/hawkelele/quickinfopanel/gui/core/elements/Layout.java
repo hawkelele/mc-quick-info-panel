@@ -110,7 +110,10 @@ public class Layout extends Element {
                 List<Element> visibleChildren = visibleChildren();
                 int blankSpace = getWidth() - visibleChildren.stream().mapToInt(Element::getWidth).sum();
 
-                if (blankSpace > currentGap) {
+                if (visibleChildren.size() == 1) {
+                    // Nothing to space out against, so a lone child sits in the middle
+                    currentX = x + blankSpace / 2;
+                } else if (blankSpace > currentGap) {
                     currentGap = visibleChildren.size() > 1 ? blankSpace / (visibleChildren.size() - 1) : currentGap;
                 }
             }
@@ -123,7 +126,9 @@ public class Layout extends Element {
                 List<Element> visibleChildren = visibleChildren();
                 int blankSpace = getHeight() - visibleChildren.stream().mapToInt(Element::getHeight).sum();
 
-                if (blankSpace > currentGap) {
+                if (visibleChildren.size() == 1) {
+                    currentY = y + blankSpace / 2;
+                } else if (blankSpace > currentGap) {
                     currentGap = visibleChildren.size() > 1 ? blankSpace / (visibleChildren.size() - 1) : currentGap;
                 }
             }

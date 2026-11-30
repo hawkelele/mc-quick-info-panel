@@ -17,5 +17,5 @@ public class Constants {
     /*// Key mapping categories are plain translation keys before 1.21.9
     public static final String KEYMAPPING_CATEGORY = "key.category." + MOD_ID + ".name";
     *///?}
-    public static final boolean ENABLE_SINGLE_ELEMENT_HIDING = false;
+    public static final boolean ENABLE_SINGLE_ELEMENT_HIDING = true;
 }

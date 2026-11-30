@@ -1,20 +1,71 @@
-package net.hawkelele.quickinfopanel.neoforge.platform;
+package net.hawkelele.quickinfopanel.config;
 
-//? if neoforge {
-/*import net.hawkelele.quickinfopanel.Constants;
-import net.hawkelele.quickinfopanel.config.Config;
-import net.hawkelele.quickinfopanel.config.LayoutPreset;
-import net.hawkelele.quickinfopanel.platform.Services;
-import net.hawkelele.quickinfopanel.platform.services.IConfigHelper;
-import net.hawkelele.quickinfopanel.platform.services.IConfigStore;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.hawkelele.quickinfopanel.Constants;
+import net.hawkelele.quickinfopanel.Platform;
+//? if fabric {
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+//?} else {
+/*import net.neoforged.neoforge.common.ModConfigSpec;
 //? if >=1.21
 import net.neoforged.neoforge.common.TranslatableEnum;
 
 import org.apache.commons.lang3.tuple.Pair;
+*///?}
 
-public class NeoForgeConfigHelper implements IConfigHelper, IConfigStore {
-    private static final ModConfigSpec SPEC;
+public class ConfigStore {
+    //? if fabric {
+    private static final String PATH = "config/quickinfopanel.json";
+    private static Config latestConfig;
+
+    public static Config read() {
+        if (latestConfig != null) {
+            return latestConfig;
+        }
+
+        Config config;
+        try {
+            Path filepath = Paths.get(PATH);
+            if (!Files.exists(filepath)) {
+                Files.createFile(filepath);
+            }
+
+            try (FileReader reader = new FileReader(PATH)) {
+                Gson gson = new GsonBuilder().setPrettyPrinting().create();
+                config = gson.fromJson(reader, Config.class);
+                if (config == null) {
+                    config = new Config();
+                    try (FileWriter writer = new FileWriter(PATH)) {
+                        gson.toJson(config, writer);
+                    }
+                }
+            }
+        } catch (IOException exception) {
+            Constants.LOG.error("Failed to read config", exception);
+            config = new Config();
+        }
+
+        latestConfig = config;
+        return config;
+    }
+
+    public static void save(Config config) throws IOException {
+        Gson gson = new GsonBuilder().setPrettyPrinting().create();
+        try (FileWriter writer = new FileWriter(PATH)) {
+            gson.toJson(config, writer);
+        }
+
+        latestConfig = config;
+    }
+    //?} else {
+    /*private static final ModConfigSpec SPEC;
     private static final NeoForgeConfig BACKING;
 
     static {
@@ -23,18 +74,11 @@ public class NeoForgeConfigHelper implements IConfigHelper, IConfigStore {
         SPEC = pair.getRight();
     }
 
-    @Override
-    public void registerConfigScreen() {
-        // NeoForge registers the config screen from the mod constructor where the ModContainer is available.
-    }
-
-    @Override
-    public Config read() {
+    public static Config read() {
         return snapshot();
     }
 
-    @Override
-    public void save(Config config) {
+    public static void save(Config config) {
         BACKING.fromConfig(config);
         SPEC.save();
     }
@@ -104,7 +148,7 @@ public class NeoForgeConfigHelper implements IConfigHelper, IConfigStore {
                 weather = null;
             }
 
-            if (Services.PLATFORM.isDevelopmentEnvironment()) {
+            if (Platform.isDevelopmentEnvironment()) {
                 debugBounds = builder.comment("Render debug bounds")
                         .translation("settings." + Constants.MOD_ID + ".debug")
                         .define("debugBounds", false);
@@ -180,5 +224,5 @@ public class NeoForgeConfigHelper implements IConfigHelper, IConfigStore {
             return preset.getTranslatedName();
         }
     }
+    *///?}
 }
-*///?}

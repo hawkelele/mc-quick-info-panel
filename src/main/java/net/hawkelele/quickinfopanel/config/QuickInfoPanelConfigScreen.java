@@ -4,7 +4,7 @@ package net.hawkelele.quickinfopanel.config;
 // config screen exists (1.21)
 //? if fabric || <1.21 {
 import net.hawkelele.quickinfopanel.Constants;
-import net.hawkelele.quickinfopanel.platform.Services;
+import net.hawkelele.quickinfopanel.Platform;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -188,7 +188,7 @@ public class QuickInfoPanelConfigScreen extends Screen {
                     .build());
             rows.addChild(toggleButton(SETTINGS + "compass-axis", SETTINGS + "compass-axis.description",
                     () -> config.showCompassAxis, value -> config.showCompassAxis = value));
-            if (Services.PLATFORM.isDevelopmentEnvironment()) {
+            if (Platform.isDevelopmentEnvironment()) {
                 rows.addChild(toggleButton(SETTINGS + "debug", SETTINGS + "debug.description",
                         () -> config.debugBounds, value -> config.debugBounds = value));
             }
@@ -242,7 +242,6 @@ public class QuickInfoPanelConfigScreen extends Screen {
         copy.layout = source.layout;
         copy.showCompassAxis = source.showCompassAxis;
         copy.debugBounds = source.debugBounds;
-        copy.enableWaypoints = source.enableWaypoints;
         copy.panels = new LinkedHashMap<>(source.panels);
         return copy;
     }

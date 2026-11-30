@@ -1,6 +1,5 @@
 package net.hawkelele.quickinfopanel.gui.core.elements;
 
-import net.hawkelele.quickinfopanel.Common;
 import net.hawkelele.quickinfopanel.gui.Graphics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;

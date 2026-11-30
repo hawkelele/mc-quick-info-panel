@@ -1,8 +1,7 @@
-package net.hawkelele.quickinfopanel.fabric.config;
+package net.hawkelele.quickinfopanel.config;
 
 //? if fabric {
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
-import net.hawkelele.quickinfopanel.config.QuickInfoPanelConfigScreen;
 import com.terraformersmc.modmenu.api.ModMenuApi;
 
 public class ModMenuIntegration implements ModMenuApi {

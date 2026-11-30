@@ -16,10 +16,10 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "net.hawkelele.quickinfopanel.fabric.QuickInfoPanelFabric"
+      "net.hawkelele.quickinfopanel.QuickInfoPanel"
     ],
     "modmenu": [
-      "net.hawkelele.quickinfopanel.fabric.config.ModMenuIntegration"
+      "net.hawkelele.quickinfopanel.config.ModMenuIntegration"
     ]
   },
   "mixins": [

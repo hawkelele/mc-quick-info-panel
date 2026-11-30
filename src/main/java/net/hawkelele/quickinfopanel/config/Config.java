@@ -1,6 +1,5 @@
 package net.hawkelele.quickinfopanel.config;
 
-import net.hawkelele.quickinfopanel.platform.Services;
 
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -22,7 +21,7 @@ public class Config {
 
     public static Config read() {
         if (latestConfig == null) {
-            latestConfig = normalize(Services.CONFIG.read());
+            latestConfig = normalize(ConfigStore.read());
         }
         return latestConfig;
     }
@@ -30,7 +29,7 @@ public class Config {
     public static void write(Function<Config, Config> change) throws IOException {
         Config current = read();
         latestConfig = normalize(change.apply(current));
-        Services.CONFIG.save(latestConfig);
+        ConfigStore.save(latestConfig);
     }
 
     public static void write(Config config) throws IOException {

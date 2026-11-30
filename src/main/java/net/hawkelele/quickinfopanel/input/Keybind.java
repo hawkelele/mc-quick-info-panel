@@ -1,7 +1,7 @@
 package net.hawkelele.quickinfopanel.input;
 
 import net.hawkelele.quickinfopanel.handlers.IClientEventHandler;
-import net.hawkelele.quickinfopanel.platform.Services;
+import net.hawkelele.quickinfopanel.registry.KeybindsRegistry;
 import net.minecraft.client.KeyMapping;
 
 public interface Keybind {
@@ -9,6 +9,6 @@ public interface Keybind {
     IClientEventHandler getHandler();
 
     default void register() {
-        Services.KEYBINDS.registerKeybind(this);
+        KeybindsRegistry.registerKeybind(this);
     }
 }

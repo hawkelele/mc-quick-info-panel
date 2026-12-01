@@ -123,7 +123,7 @@ val changelogText = if (releaseNotes.exists()) releaseNotes.readText() else ""
 modrinth {
     token = System.getenv("MODRINTH_TOKEN")
     projectId = modrinthProjectId
-    versionNumber = version.toString()
+    versionNumber = "$modVersion+$loader-${mcReleases.first()}"
     versionName = "$modName $version"
     versionType = releaseChannel
     uploadFile.set(loomx.modJar)

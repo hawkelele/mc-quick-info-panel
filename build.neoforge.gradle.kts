@@ -141,7 +141,7 @@ val releaseNotesPointer = "Same changes as the Fabric release $modVersion."
 modrinth {
     token = System.getenv("MODRINTH_TOKEN")
     projectId = modrinthProjectId
-    versionNumber = version.toString()
+    versionNumber = "$modVersion+$loader-${mcReleases.first()}"
     versionName = "$modName $version"
     versionType = releaseChannel
     uploadFile.set(tasks.jar)

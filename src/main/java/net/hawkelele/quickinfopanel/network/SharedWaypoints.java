@@ -16,6 +16,8 @@ public class SharedWaypoints {
 
     // All limits here are to avoid hitting the 1MB packet size limit unexpectedly
     public static final int MAX_LENGTH = 1 << 20;
+    // Vanilla rejects bigger payloads sent from a client
+    public static final int MAX_UPLOAD_BYTES = 32767;
     private static final int MAX_WAYPOINTS = 200;
     private static final int MAX_NAME_LENGTH = 64;
 

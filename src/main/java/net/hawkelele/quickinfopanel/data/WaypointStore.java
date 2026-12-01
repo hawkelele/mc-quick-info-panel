@@ -29,6 +29,7 @@ import java.util.UUID;
 public class WaypointStore {
     private static final String PATH = "config/quickinfopanel/waypoints";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Gson COMPACT_GSON = new Gson();
 
     public static List<Waypoint> load(Minecraft minecraft) {
         Path file = file(minecraft);
@@ -53,7 +54,7 @@ public class WaypointStore {
     }
 
     public static String toJson(List<Waypoint> waypoints) {
-        return GSON.toJson(waypoints);
+        return COMPACT_GSON.toJson(waypoints);
     }
 
     public static List<Waypoint> parse(String json) {

@@ -12,6 +12,7 @@ import net.hawkelele.quickinfopanel.services.waypoints.WaypointMarkers;
 import net.hawkelele.quickinfopanel.services.waypoints.Waypoints;
 import net.minecraft.client.Minecraft;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -19,6 +20,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static net.hawkelele.quickinfopanel.network.SharedWaypoints.HOST;
+import static net.hawkelele.quickinfopanel.network.SharedWaypoints.MAX_UPLOAD_BYTES;
 import static net.hawkelele.quickinfopanel.network.SharedWaypoints.NONE;
 
 public class SharedWaypointsClient {
@@ -55,6 +57,10 @@ public class SharedWaypointsClient {
             return;
         }
         String json = Config.read().shareLanWaypoints ? WaypointStore.toJson(WaypointStore.load(minecraft)) : NONE;
+        if (json.getBytes(StandardCharsets.UTF_8).length > MAX_UPLOAD_BYTES) {
+            Constants.LOG.warn("Not sharing your waypoints: they're over {} bytes", MAX_UPLOAD_BYTES);
+            return;
+        }
         if (!json.equals(sentOwn) && (sentOwn != null || !json.equals(NONE))) {
             sentOwn = json;
             SharingRegistry.sendToServer(json);

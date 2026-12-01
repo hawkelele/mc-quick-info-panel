@@ -5,6 +5,7 @@ import net.hawkelele.quickinfopanel.Platform;
 //? if fabric {
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
 
 import java.io.FileReader;
 import java.io.FileWriter;
@@ -46,7 +47,7 @@ public class ConfigStore {
                 config = new Config();
                 save(config);
             }
-        } catch (IOException exception) {
+        } catch (IOException | JsonParseException exception) {
             Constants.LOG.error("Failed to read config", exception);
             config = new Config();
         }

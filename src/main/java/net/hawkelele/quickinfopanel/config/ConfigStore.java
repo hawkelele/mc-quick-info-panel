@@ -9,6 +9,7 @@ import com.google.gson.GsonBuilder;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -23,6 +24,7 @@ import org.apache.commons.lang3.tuple.Pair;
 public class ConfigStore {
     //? if fabric {
     private static final String PATH = "config/quickinfopanel.json";
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static Config latestConfig;
 
     public static Config read() {
@@ -38,14 +40,11 @@ public class ConfigStore {
             }
 
             try (FileReader reader = new FileReader(PATH)) {
-                Gson gson = new GsonBuilder().setPrettyPrinting().create();
-                config = gson.fromJson(reader, Config.class);
-                if (config == null) {
-                    config = new Config();
-                    try (FileWriter writer = new FileWriter(PATH)) {
-                        gson.toJson(config, writer);
-                    }
-                }
+                config = parse(reader);
+            }
+            if (config == null) {
+                config = new Config();
+                save(config);
             }
         } catch (IOException exception) {
             Constants.LOG.error("Failed to read config", exception);
@@ -56,10 +55,13 @@ public class ConfigStore {
         return config;
     }
 
+    public static Config parse(Reader reader) {
+        return GSON.fromJson(reader, Config.class);
+    }
+
     public static void save(Config config) throws IOException {
-        Gson gson = new GsonBuilder().setPrettyPrinting().create();
         try (FileWriter writer = new FileWriter(PATH)) {
-            gson.toJson(config, writer);
+            GSON.toJson(config, writer);
         }
 
         latestConfig = config;

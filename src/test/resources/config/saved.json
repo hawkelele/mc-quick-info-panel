@@ -1,0 +1,15 @@
+{
+  "displayMainPanel": true,
+  "displaySecondaryPanel": false,
+  "layout": "bottom-right",
+  "panels": {
+    "coordinates": true,
+    "compass": false,
+    "clock": true,
+    "opposite": false,
+    "biome": true,
+    "weather": false
+  },
+  "showCompassAxis": true,
+  "debugBounds": false
+}

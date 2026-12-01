@@ -9,6 +9,12 @@ val loader = "neoforge"
 val modId = property("mod.id") as String
 val modName = property("mod.name") as String
 val modVersion = property("mod.version") as String
+// Pre-release versions (1.4.0-beta.1) only reach players who opt in to that channel
+val releaseChannel = when {
+    "-alpha" in modVersion -> "alpha"
+    "-beta" in modVersion -> "beta"
+    else -> "release"
+}
 val modAuthor = property("mod.author") as String
 val modLicense = property("mod.license") as String
 val modCredits = property("mod.credits") as String
@@ -137,7 +143,7 @@ modrinth {
     projectId = modrinthProjectId
     versionNumber = version.toString()
     versionName = "$modName $version"
-    versionType = "release"
+    versionType = releaseChannel
     uploadFile.set(tasks.jar)
     gameVersions.set(mcReleases)
     loaders.set(listOf(loader))
@@ -148,7 +154,7 @@ tasks.register<net.darkhax.curseforgegradle.TaskPublishCurseForge>("curseforge")
     apiToken = System.getenv("CURSEFORGE_TOKEN")
     val mainFile = upload(curseforgeProjectId, tasks.jar)
     mainFile.displayName = "$modName $version"
-    mainFile.releaseType = "release"
+    mainFile.releaseType = releaseChannel
     mainFile.changelog = releaseNotesPointer
     mainFile.changelogType = "markdown"
     mainFile.addModLoader("NeoForge")

@@ -67,6 +67,7 @@ jobs:
           files: build/release/*.jar
           fail_on_unmatched_files: true
           body_path: release-notes.md
+          prerelease: ${{ contains(steps.version.outputs.version, '-') }}
 
       # Stonecutter runs these one node at a time, oldest version first, so the
       # newest uploads end up on top of the Modrinth and CurseForge file lists.

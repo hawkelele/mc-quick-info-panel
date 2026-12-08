@@ -11,7 +11,11 @@ import net.hawkelele.quickinfopanel.config.LayoutPreset;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+//? if >=26.4 {
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
+//?} else
+/*import net.minecraft.commands.SharedSuggestionProvider;*/
 import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
@@ -40,8 +44,13 @@ public final class QipCommands {
                 .then(toggle)
                 .then(Commands.literal("set")
                         .then(Commands.literal("position")
-                                .then(Commands.argument("preset", StringArgumentType.word())
+                                //? if >=26.4 {
+                                .then(Commands.argument("preset", StringArgument.word())
+                                        .suggests(SuggestLiteralString.suggestLiteral(Arrays.stream(LayoutPreset.values()).map(LayoutPreset::id).toArray(String[]::new)))
+                                //?} else {
+                                /*.then(Commands.argument("preset", StringArgumentType.word())
                                         .suggests(QipCommands::suggestPresets)
+                                *///?}
                                         .executes(ctx -> setLayout(ctx, StringArgumentType.getString(ctx, "preset")))
                                 )
                         )
@@ -106,9 +115,11 @@ public final class QipCommands {
         return 1;
     }
 
-    private static CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestPresets(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) throws CommandSyntaxException {
+    //? if <26.4 {
+    /*private static CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestPresets(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) throws CommandSyntaxException {
         return SharedSuggestionProvider.suggest(Arrays.stream(LayoutPreset.values()).map(LayoutPreset::id), builder);
     }
+    *///?}
 
     private enum ToggleTarget {
         MAIN,

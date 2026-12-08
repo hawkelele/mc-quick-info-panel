@@ -22,6 +22,15 @@ deps.neoforge_loader_range = "[4,)"
 # mod.mc_releases: every Minecraft version the jar supports, in ascending order. The first one is
 # the node's own version; it drives the metadata ranges, jar name and Modrinth/CurseForge versions.
 
+["26.4"]
+mod.mc_releases = ["26.4"]
+[fabric."26.4"]
+deps.fabric_api = "0.169.2+26.4"
+deps.modmenu = "22.0.0-beta.2"
+loomx.loom_version = "1.19-SNAPSHOT"
+[neoforge."26.4"]
+deps.neoforge = "26.4.0.0-beta"
+
 ["26.3"]
 mod.mc_releases = ["26.3"]
 [fabric."26.3"]

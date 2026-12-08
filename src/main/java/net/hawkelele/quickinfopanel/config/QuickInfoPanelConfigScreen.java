@@ -62,16 +62,20 @@ public class QuickInfoPanelConfigScreen extends Screen {
 
     @Override
     protected void init() {
-        List<Tab> tabs = new ArrayList<>();
+        List<TitledTab> tabs = new ArrayList<>();
         tabs.add(new GeneralTab());
         if (Config.isSingleElementHidingEnabled()) {
             tabs.add(new PanelsTab());
         }
         Tab[] tabArray = tabs.toArray(new Tab[0]);
 
-        //? if >=26.2 {
-        tabNavigationBar = net.minecraft.client.gui.components.tabs.MenuTabBar.builder(tabManager, this.width).addTabs(tabArray).build();
-        //?} else {
+        //? if >=26.4 {
+        var tabBarBuilder = net.minecraft.client.gui.components.tabs.MenuTabBar.builder(tabManager, this.width);
+        tabs.forEach(tab -> tabBarBuilder.addTab(tab.title, tab));
+        tabNavigationBar = tabBarBuilder.build();
+        //?} else if >=26.2 {
+        /*tabNavigationBar = net.minecraft.client.gui.components.tabs.MenuTabBar.builder(tabManager, this.width).addTabs(tabArray).build();
+        *///?} else {
         /*tabNavigationBar = TabNavigationBar.builder(tabManager, this.width).addTabs(tabArray).build();
         *///?}
         addRenderableWidget(tabNavigationBar);
@@ -119,8 +123,17 @@ public class QuickInfoPanelConfigScreen extends Screen {
 
     // In a world, only dim the background instead of blurring it, so the panel stays readable
     // behind the screen while settings change
-    //? if >=26.1 {
+    //? if >=26.4 {
     @Override
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        if (this.minecraft != null && this.minecraft.level != null) {
+            extractTransparentBackground(graphics);
+        } else {
+            super.extractBackground(graphics);
+        }
+    }
+    //?} else if >=26.1 {
+    /*@Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (this.minecraft != null && this.minecraft.level != null) {
             extractTransparentBackground(graphics);
@@ -128,7 +141,7 @@ public class QuickInfoPanelConfigScreen extends Screen {
             super.extractBackground(graphics, mouseX, mouseY, partialTick);
         }
     }
-    //?} else {
+    *///?} else {
     /*@Override
     public void renderBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (this.minecraft != null && this.minecraft.level != null) {
@@ -168,7 +181,17 @@ public class QuickInfoPanelConfigScreen extends Screen {
         }
     }
 
-    private class GeneralTab extends GridLayoutTab {
+    private static class TitledTab extends GridLayoutTab {
+        final Component title;
+
+        TitledTab(Component title) {
+            //? if <26.4
+            /*super(title);*/
+            this.title = title;
+        }
+    }
+
+    private class GeneralTab extends TitledTab {
         GeneralTab() {
             super(Component.translatable("modmenu." + Constants.MOD_ID + ".categories.general"));
             GridLayout.RowHelper rows = layout.rowSpacing(4).createRowHelper(1);
@@ -195,7 +218,7 @@ public class QuickInfoPanelConfigScreen extends Screen {
         }
     }
 
-    private class PanelsTab extends GridLayoutTab {
+    private class PanelsTab extends TitledTab {
         PanelsTab() {
             super(Component.translatable(Constants.MOD_ID + ".configuration.panels"));
             GridLayout.RowHelper rows = layout.rowSpacing(4).createRowHelper(1);

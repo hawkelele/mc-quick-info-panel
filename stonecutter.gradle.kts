@@ -7,7 +7,7 @@ plugins {
     id("net.darkhax.curseforgegradle") version "1.3.33" apply false
 }
 
-stonecutter active "26.3-fabric"
+stonecutter active "26.4-fabric"
 
 stonecutter parameters {
     val version = current.project.substringBeforeLast('-')

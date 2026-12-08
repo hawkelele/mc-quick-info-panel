@@ -103,7 +103,10 @@ public class QuickInfoPanelConfigScreen extends Screen {
 
     //? if >=26.1 {
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    //? if >=26.4 {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+    //?} else
+    /*public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {*/
         extractTransparentBackground(graphics);
         graphics.centeredText(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
         graphics.text(this.font, Component.translatable("modmenu.quickinfopanel.categories.general"), this.width / 2 - BUTTON_WIDTH / 2, 36, 0xA0A0A0);
@@ -111,7 +114,10 @@ public class QuickInfoPanelConfigScreen extends Screen {
             int panelHeaderY = Services.PLATFORM.isDevelopmentEnvironment() ? 168 : 144;
             graphics.text(this.font, Component.translatable("quickinfopanel.configuration.panels"), this.width / 2 - BUTTON_WIDTH / 2, panelHeaderY, 0xA0A0A0);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        //? if >=26.4 {
+        super.extractRenderState(graphics);
+        //?} else
+        /*super.extractRenderState(graphics, mouseX, mouseY, partialTick);*/
     }
     //?} else {
     /*@Override

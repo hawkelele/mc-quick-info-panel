@@ -37,9 +37,11 @@ public class FabricHudHelper implements IHudHelper {
         }
 
         @Override
-        //? if >=26.1 {
-        public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
-        //?} else if >=1.21.4 {
+        //? if >=26.4 {
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+        //?} else if >=26.1 {
+        /*public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        *///?} else if >=1.21.4 {
         /*public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         *///?} else if >=1.21 {
         /*public void onHudRender(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {

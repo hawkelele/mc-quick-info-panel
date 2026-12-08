@@ -7,9 +7,11 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
-//? if >=1.21.6 {
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
-//?} else if >=1.21.2 {
+//? if >=26.4 {
+import net.minecraft.client.gui.GuiPipeline;
+//?} else if >=1.21.6 {
+/*import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+*///?} else if >=1.21.2 {
 /*import net.minecraft.client.renderer.RenderType;
 *///?}
 
@@ -39,9 +41,11 @@ public class Image extends Element {
     @Override
     public void render(int x, int y) {
         GuiGraphicsExtractor context = Graphics.get();
-        //? if >=1.21.6 {
-        context.blit(GUI_TEXTURED, Identifier.fromNamespaceAndPath(Constants.MOD_ID, path), x, y, 0, 0, width, height, width, height);
-        //?} else if >=1.21.2 {
+        //? if >=26.4 {
+        context.blit(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath(Constants.MOD_ID, path), x, y, 0, 0, width, height, width, height);
+        //?} else if >=1.21.6 {
+        /*context.blit(GUI_TEXTURED, Identifier.fromNamespaceAndPath(Constants.MOD_ID, path), x, y, 0, 0, width, height, width, height);
+        *///?} else if >=1.21.2 {
         /*context.blit(RenderType::guiTextured, Identifier.fromNamespaceAndPath(Constants.MOD_ID, path), x, y, 0, 0, width, height, width, height);
         *///?} else if >=1.21 {
         /*context.blit(Identifier.fromNamespaceAndPath(Constants.MOD_ID, path), x, y, 0, 0, width, height, width, height);

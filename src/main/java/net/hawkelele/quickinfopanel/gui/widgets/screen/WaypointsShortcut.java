@@ -4,6 +4,7 @@ package net.hawkelele.quickinfopanel.gui.widgets.screen;
 import net.hawkelele.quickinfopanel.Constants;
 import net.hawkelele.quickinfopanel.config.QuickInfoPanelConfigScreen;
 import net.hawkelele.quickinfopanel.config.utils.ScreenUtils;
+import net.hawkelele.quickinfopanel.services.waypoints.Waypoints;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.SpriteIconButton;
@@ -23,7 +24,7 @@ public class WaypointsShortcut {
     private static final Identifier ICON = Constants.id("pause_menu/waypoints");
 
     public static AbstractWidget create(Screen screen) {
-        if (Minecraft.getInstance().level == null) {
+        if (Minecraft.getInstance().level == null || !Waypoints.enabled()) {
             return null;
         }
         Component title = Component.translatable(Constants.MOD_ID + ".configuration.waypoints");

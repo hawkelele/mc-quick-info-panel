@@ -13,7 +13,7 @@ import net.hawkelele.quickinfopanel.Constants;
 import net.hawkelele.quickinfopanel.config.Config;
 import net.hawkelele.quickinfopanel.config.LayoutPreset;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -28,7 +28,7 @@ public final class QipCommands {
     private QipCommands() {
     }
 
-    public static <S extends SharedSuggestionProvider> void register(CommandDispatcher<S> dispatcher, CommandBuildContext context) {
+    public static <S> void register(CommandDispatcher<S> dispatcher, CommandBuildContext context) {
         LiteralArgumentBuilder<S> toggle = QipCommands.<S>literal("toggle");
         for (ToggleTarget target : ToggleTarget.values()) {
             toggle.then(QipCommands.<S>literal(target.name().toLowerCase(Locale.ROOT)).executes(ctx -> toggle(target)));
@@ -69,7 +69,7 @@ public final class QipCommands {
     private static int sendHelp() {
         String usage = "Usage: /qip toggle <main|secondary|axis|debug|" + String.join("|", Config.PANEL_KEYS) + "> | /qip set position <preset>";
         //? if >=1.21.6
-        usage += WaypointCommands.USAGE;
+        usage += WaypointCommands.usage();
         message(usage);
         return 1;
     }
@@ -109,7 +109,7 @@ public final class QipCommands {
     }
 
     private static <S> CompletableFuture<Suggestions> suggestPresets(CommandContext<S> ctx, SuggestionsBuilder builder) throws CommandSyntaxException {
-        return SharedSuggestionProvider.suggest(Arrays.stream(LayoutPreset.values()).map(LayoutPreset::id), builder);
+        return SuggestionContext.suggest(Arrays.stream(LayoutPreset.values()).map(LayoutPreset::id), builder);
     }
 
     private enum ToggleTarget {

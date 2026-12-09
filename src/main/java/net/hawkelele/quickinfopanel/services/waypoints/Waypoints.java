@@ -1,6 +1,7 @@
 package net.hawkelele.quickinfopanel.services.waypoints;
 
 //? if >=1.21.6 {
+import net.hawkelele.quickinfopanel.config.Config;
 import net.hawkelele.quickinfopanel.data.Waypoint;
 import net.hawkelele.quickinfopanel.data.WaypointStore;
 import net.hawkelele.quickinfopanel.network.SharedWaypointsClient;
@@ -98,6 +99,10 @@ public class Waypoints {
 
     public static BlockPos parsePosition(Minecraft minecraft, String text) {
         return Coordinates.parse(text, minecraft.player != null ? minecraft.player.blockPosition() : null);
+    }
+
+    public static boolean enabled() {
+        return Config.read().enableWaypoints;
     }
 
     public static String currentDimension() {

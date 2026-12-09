@@ -15,7 +15,7 @@ public class GeneralTab extends SettingsTab {
 
     private final Config config;
 
-    public GeneralTab(Screen screen, Config config, Runnable onChange) {
+    public GeneralTab(Screen screen, Config config, Runnable onChange, Runnable onTabsChange) {
         super(Component.translatable("modmenu." + Constants.MOD_ID + ".categories.general"), onChange);
         this.config = config;
         list.section(Component.translatable(SETTINGS + "section.display"))
@@ -31,17 +31,10 @@ public class GeneralTab extends SettingsTab {
 
         list.section(Component.translatable(SETTINGS + "section.waypoints"))
                 .option(Component.translatable(SETTINGS + "waypoints"), enabledWhen(toggle(SETTINGS + "waypoints.description",
-                        () -> config.enableWaypoints, value -> config.enableWaypoints = value), this::mainPanelShown))
-                .option(Component.translatable(SETTINGS + "converted-waypoints"), enabledWhen(toggle(SETTINGS + "converted-waypoints.description",
-                                () -> config.showConvertedWaypoints, value -> config.showConvertedWaypoints = value),
-                        () -> mainPanelShown() && config.enableWaypoints))
-                .option(Component.translatable(SETTINGS + "shared-waypoints"), enabledWhen(toggle(SETTINGS + "shared-waypoints.description",
-                                () -> config.showSharedWaypoints, value -> config.showSharedWaypoints = value),
-                        () -> mainPanelShown() && config.enableWaypoints))
-                .option(Component.translatable(SETTINGS + "share-lan-waypoints"), toggle(SETTINGS + "share-lan-waypoints.description",
-                        () -> config.shareLanWaypoints, value -> config.shareLanWaypoints = value))
-                .option(Component.translatable(SETTINGS + "safe-waypoint-edit"), toggle(SETTINGS + "safe-waypoint-edit.description",
-                        () -> config.safeWaypointEditMode, value -> config.safeWaypointEditMode = value));
+                        () -> config.enableWaypoints, value -> {
+                            config.enableWaypoints = value;
+                            onTabsChange.run();
+                        }), this::mainPanelShown));
         //?}
         list.section(Component.translatable(SETTINGS + "section.controls"))
                 .option(Component.translatable(SETTINGS + "keybinds"), Button.builder(Component.translatable("controls.keybinds"),

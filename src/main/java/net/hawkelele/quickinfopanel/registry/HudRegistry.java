@@ -50,9 +50,11 @@ public class HudRegistry {
         }
 
         @Override
-        //? if >=26.1 {
-        public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
-        //?} else if >=1.21.4 {
+        //? if >=26.4 {
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+        //?} else if >=26.1 {
+        /*public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        *///?} else if >=1.21.4 {
         /*public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         *///?} else if >=1.21 {
         /*public void onHudRender(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
@@ -81,8 +83,13 @@ public class HudRegistry {
 
     public static void registerHud() {
         //? if >=1.21.9 {
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, LEFT_STATUS_BARS, (graphics, deltaTracker) -> {});
+        //? if >=26.4 {
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, LEFT_STATUS_BARS, graphics -> {});
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, RIGHT_STATUS_BARS, graphics -> {});
+        //?} else {
+        /*HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, LEFT_STATUS_BARS, (graphics, deltaTracker) -> {});
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, RIGHT_STATUS_BARS, (graphics, deltaTracker) -> {});
+        *///?}
         HudStatusBarHeightRegistry.addLeft(LEFT_STATUS_BARS, player -> 0);
         HudStatusBarHeightRegistry.addRight(RIGHT_STATUS_BARS, player -> 0);
         //?}

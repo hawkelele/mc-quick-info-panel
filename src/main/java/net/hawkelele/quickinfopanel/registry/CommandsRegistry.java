@@ -3,7 +3,6 @@ package net.hawkelele.quickinfopanel.registry;
 import com.mojang.brigadier.CommandDispatcher;
 import net.hawkelele.quickinfopanel.commands.QipCommands;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
 //? if fabric {
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 //?} else {
@@ -18,7 +17,7 @@ import java.util.Set;
 public class CommandsRegistry {
     @FunctionalInterface
     public interface CommandRegistration {
-        <S extends SharedSuggestionProvider> void register(CommandDispatcher<S> dispatcher, CommandBuildContext buildContext);
+        <S> void register(CommandDispatcher<S> dispatcher, CommandBuildContext buildContext);
     }
 
     public static final Set<CommandRegistration> COMMANDS = Set.of(

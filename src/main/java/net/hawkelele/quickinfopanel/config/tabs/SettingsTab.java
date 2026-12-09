@@ -17,18 +17,26 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
-public abstract class SettingsTab extends GridLayoutTab {
+public abstract class SettingsTab extends GridLayoutTab implements ConfigTab {
     protected static final String SETTINGS = "settings." + Constants.MOD_ID + ".";
     protected static final int VALUE_WIDTH = 60;
 
     protected final SettingsList list = new SettingsList(Minecraft.getInstance());
     protected final Runnable onChange;
+    private final Component title;
     private final List<Runnable> enabledChecks = new ArrayList<>();
 
     protected SettingsTab(Component title, Runnable onChange) {
-        super(title);
+        //? if <26.4
+        /*super(title);*/
+        this.title = title;
         this.onChange = onChange;
         layout.addChild(list, 0, 0);
+    }
+
+    @Override
+    public Component title() {
+        return title;
     }
 
     @Override

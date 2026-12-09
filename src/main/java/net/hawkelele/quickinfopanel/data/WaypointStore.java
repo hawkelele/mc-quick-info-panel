@@ -144,6 +144,26 @@ public class WaypointStore {
         write(file, ids);
     }
 
+    public static String loadDismissedDeath(Minecraft minecraft) {
+        Path file = sidecarFile(minecraft, ".death.json");
+        if (file == null || !Files.exists(file)) {
+            return null;
+        }
+        try (Reader reader = Files.newBufferedReader(file)) {
+            return GSON.fromJson(reader, String.class);
+        } catch (Exception exception) {
+            Constants.LOG.error("Failed to read the dismissed death marker from {}", file, exception);
+            return null;
+        }
+    }
+
+    public static void saveDismissedDeath(Minecraft minecraft, String key) {
+        Path file = sidecarFile(minecraft, ".death.json");
+        if (file != null) {
+            write(file, key);
+        }
+    }
+
     private static void write(Path file, Object value) {
         try {
             Files.createDirectories(file.getParent());
@@ -156,8 +176,12 @@ public class WaypointStore {
     }
 
     private static Path sharedFile(Minecraft minecraft) {
+        return sidecarFile(minecraft, ".shared.json");
+    }
+
+    private static Path sidecarFile(Minecraft minecraft, String suffix) {
         Path file = file(minecraft);
-        return file != null ? file.resolveSibling(file.getFileName().toString().replace(".json", ".shared.json")) : null;
+        return file != null ? file.resolveSibling(file.getFileName().toString().replace(".json", suffix)) : null;
     }
 
     private static String fileName(String key) {

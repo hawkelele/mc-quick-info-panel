@@ -16,6 +16,7 @@ import java.util.Optional;
 
 public class LocatorBarWaypoints {
     private static final ResourceKey<WaypointStyleAsset> STYLE = ResourceKey.create(WaypointStyleAssets.ROOT_ID, Constants.id("banner"));
+    private static final ResourceKey<WaypointStyleAsset> DEATH_STYLE = ResourceKey.create(WaypointStyleAssets.ROOT_ID, Constants.id("death"));
     private static final List<TrackedWaypoint> TRACKED = new ArrayList<>();
 
     public static void show(Minecraft minecraft, List<WaypointMarkers.Marker> markers) {
@@ -29,7 +30,7 @@ public class LocatorBarWaypoints {
         TRACKED.clear();
         for (WaypointMarkers.Marker marker : markers) {
             Waypoint.Icon icon = new Waypoint.Icon();
-            icon.style = STYLE;
+            icon.style = marker.death() ? DEATH_STYLE : STYLE;
             icon.color = Optional.of(marker.color());
             TrackedWaypoint tracked = TrackedWaypoint.setPosition(marker.id(), icon, marker.pos());
             manager.trackWaypoint(tracked);

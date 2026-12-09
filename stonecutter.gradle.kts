@@ -7,7 +7,7 @@ plugins {
     id("net.darkhax.curseforgegradle") version "1.3.33" apply false
 }
 
-stonecutter active "26.3-fabric"
+stonecutter active "26.4-fabric"
 
 stonecutter parameters {
     val version = current.project.substringBeforeLast('-')
@@ -31,6 +31,10 @@ stonecutter parameters {
         }
         regex(current.parsed >= "26.1") {
             replace("\\bGuiGraphics\\b" to "GuiGraphicsExtractor", "\\bGuiGraphicsExtractor\\b" to "GuiGraphics")
+        }
+        regex(current.parsed >= "26.4") {
+            replace("\\bnet\\.minecraft\\.commands\\.SharedSuggestionProvider\\b" to "net.minecraft.commands.suggestions.SuggestionContext", "\\bnet\\.minecraft\\.commands\\.suggestions\\.SuggestionContext\\b" to "net.minecraft.commands.SharedSuggestionProvider")
+            replace("\\bSharedSuggestionProvider\\b" to "SuggestionContext", "\\bSuggestionContext\\b" to "SharedSuggestionProvider")
         }
     }
 }

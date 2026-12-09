@@ -3,6 +3,8 @@ package net.hawkelele.quickinfopanel.services.waypoints;
 //? if >=1.21.6 {
 import net.hawkelele.quickinfopanel.data.Waypoint;
 import net.minecraft.world.item.DyeColor;
+//? if >=26.4
+import net.minecraft.util.CommonColors;
 
 import java.util.Arrays;
 import java.util.List;
@@ -10,7 +12,10 @@ import java.util.Locale;
 
 public class WaypointColors {
     public static final List<String> PALETTE = Arrays.stream(DyeColor.values())
-            .map(dye -> String.format("#%06X", dye.getTextureDiffuseColor() & 0xFFFFFF))
+            //? if >=26.4 {
+            .map(dye -> String.format("#%06X", CommonColors.TEXTURE_TINT_COLORS.pick(dye) & 0xFFFFFF))
+            //?} else
+            /*.map(dye -> String.format("#%06X", dye.getTextureDiffuseColor() & 0xFFFFFF))*/
             .toList();
 
     public static String forIndex(int index) {

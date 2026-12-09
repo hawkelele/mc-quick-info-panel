@@ -2,6 +2,8 @@ package net.hawkelele.quickinfopanel.config.tabs;
 
 //? if >=1.21.6 {
 import net.hawkelele.quickinfopanel.Constants;
+import net.hawkelele.quickinfopanel.config.Config;
+import net.hawkelele.quickinfopanel.config.WaypointSettingsScreen;
 import net.hawkelele.quickinfopanel.config.utils.FilePicker;
 import net.hawkelele.quickinfopanel.config.utils.ScreenUtils;
 import net.hawkelele.quickinfopanel.gui.widgets.screen.waypoints.WaypointList;
@@ -12,6 +14,7 @@ import net.hawkelele.quickinfopanel.services.waypoints.Waypoints;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
@@ -20,6 +23,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -35,6 +39,9 @@ public class WaypointsTab extends GridLayoutTab implements ConfigTab {
 
     private final Minecraft minecraft = Minecraft.getInstance();
     private final Runnable onValidityChange;
+    private static final String SETTINGS_BUTTON = "settings." + Constants.MOD_ID + ".waypoint-settings";
+    private static final Identifier IMPORT_ICON = Constants.id("icon/import");
+    private static final Component TITLE = Component.translatable(Constants.MOD_ID + ".configuration.waypoints");
     private final List<Waypoint> waypoints;
     private WaypointList waypointList;
     private StringWidget visibleCounter;
@@ -42,8 +49,9 @@ public class WaypointsTab extends GridLayoutTab implements ConfigTab {
     private LinearLayout actions;
     private boolean changed = false;
 
-    public WaypointsTab(Screen screen, Runnable onValidityChange) {
-        super(Component.translatable(Constants.MOD_ID + ".configuration.waypoints"));
+    public WaypointsTab(Screen screen, Config config, Runnable onChange, Runnable onValidityChange) {
+        //? if <26.4
+        /*super(TITLE);*/
         this.onValidityChange = onValidityChange;
         this.waypoints = WaypointStore.isAvailable(minecraft) ? WaypointStore.load(minecraft) : null;
         Font font = minecraft.font;
@@ -76,8 +84,25 @@ public class WaypointsTab extends GridLayoutTab implements ConfigTab {
 
         actions = layout.addChild(LinearLayout.horizontal().spacing(8), 3, 0);
         actions.addChild(Button.builder(Component.translatable(WAYPOINTS + "add"), button -> addWaypoint()).width(120).build());
-        actions.addChild(Button.builder(Component.translatable(WAYPOINTS + "import"),
-                button -> FilePicker.openJson(I18n.get(WAYPOINTS + "import"), this::importFile)).width(120).build());
+        actions.addChild(Button.builder(Component.translatable(SETTINGS_BUTTON),
+                button -> ScreenUtils.open(new WaypointSettingsScreen(screen, config, onChange))).width(120).build());
+        Component importText = Component.translatable(WAYPOINTS + "import");
+        SpriteIconButton importButton = actions.addChild(SpriteIconButton.builder(importText,
+                        button -> FilePicker.openJson(I18n.get(WAYPOINTS + "import"), this::importFile), true)
+                .width(20)
+                .sprite(IMPORT_ICON, 16, 16)
+                .build());
+        importButton.setTooltip(Tooltip.create(importText));
+    }
+
+    @Override
+    public Component title() {
+        return TITLE;
+    }
+
+    @Override
+    public boolean shown(Config config) {
+        return config.enableWaypoints;
     }
 
     @Override

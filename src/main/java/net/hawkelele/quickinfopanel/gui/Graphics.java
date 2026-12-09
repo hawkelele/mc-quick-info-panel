@@ -7,9 +7,11 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-//? if >=1.21.6 {
-import net.minecraft.client.renderer.RenderPipelines;
-//?} else if >=1.21.2 {
+//? if >=26.4 {
+import net.minecraft.client.gui.GuiPipeline;
+//?} else if >=1.21.6 {
+/*import net.minecraft.client.renderer.RenderPipelines;
+*///?} else if >=1.21.2 {
 /*import net.minecraft.client.renderer.RenderType;
 *///?} else {
 /*import com.mojang.blaze3d.systems.RenderSystem;
@@ -47,9 +49,11 @@ public class Graphics {
     }
 
     public static void renderWidget(GuiGraphicsExtractor graphics, AbstractWidget widget, int mouseX, int mouseY, float partialTick) {
-        //? if >=26.1 {
-        widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        //?} else {
+        //? if >=26.4 {
+        widget.extractRenderState(graphics);
+        //?} else if >=26.1 {
+        /*widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        *///?} else {
         /*widget.render(graphics, mouseX, mouseY, partialTick);
         *///?}
     }
@@ -67,9 +71,11 @@ public class Graphics {
     }
 
     public static void blitTinted(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int width, int height, int textureWidth, int textureHeight, int color) {
-        //? if >=1.21.6 {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, width, height, textureWidth, textureHeight, color);
-        //?} else if >=1.21.2 {
+        //? if >=26.4 {
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, 0, 0, width, height, textureWidth, textureHeight, color);
+        //?} else if >=1.21.6 {
+        /*graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, width, height, textureWidth, textureHeight, color);
+        *///?} else if >=1.21.2 {
         /*graphics.blit(RenderType::guiTextured, texture, x, y, 0, 0, width, height, textureWidth, textureHeight, color);
         *///?} else {
         /*RenderSystem.enableBlend();

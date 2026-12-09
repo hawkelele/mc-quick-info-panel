@@ -119,7 +119,7 @@ public class SharedWaypointsServer {
 
     private static Path source(MinecraftServer server) {
         return server.isDedicatedServer() ? SERVER_FILE
-                : server.isPublished() && Config.read().shareLanWaypoints ? WaypointStore.worldFile(server.getWorldPath(LevelResource.ROOT)) : null;
+                : server.isPublished() && Config.read().enableWaypoints && Config.read().shareLanWaypoints ? WaypointStore.worldFile(server.getWorldPath(LevelResource.ROOT)) : null;
     }
 
     private static String read(Path file) {

@@ -56,7 +56,7 @@ public class SharedWaypointsClient {
         if (minecraft.getSingleplayerServer() != null || minecraft.getCurrentServer() == null || !minecraft.getCurrentServer().isLan()) {
             return;
         }
-        String json = Config.read().shareLanWaypoints ? WaypointStore.toJson(WaypointStore.load(minecraft)) : NONE;
+        String json = Config.read().enableWaypoints && Config.read().shareLanWaypoints ? WaypointStore.toJson(WaypointStore.load(minecraft)) : NONE;
         if (json.getBytes(StandardCharsets.UTF_8).length > MAX_UPLOAD_BYTES) {
             Constants.LOG.warn("Not sharing your waypoints: they're over {} bytes", MAX_UPLOAD_BYTES);
             return;
@@ -79,7 +79,7 @@ public class SharedWaypointsClient {
     }
 
     public static List<Waypoint> received() {
-        return Config.read().showSharedWaypoints ? RECEIVED : List.of();
+        return Config.read().enableWaypoints && Config.read().showSharedWaypoints ? RECEIVED : List.of();
     }
 
     public static void setShown(Minecraft minecraft, Waypoint waypoint, boolean value) {

@@ -30,7 +30,7 @@ public class WaypointsRegistry {
 
     //? if fabric {
     public static void registerWaypointsRefreshCallback() {
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> WaypointMarkers.refresh(minecraft));
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> WaypointMarkers.join(minecraft));
         ClientTickEvents.END_CLIENT_TICK.register(WaypointMarkers::tick);
     }
     //?} else {
@@ -38,7 +38,7 @@ public class WaypointsRegistry {
     private static class WaypointsSubscriber {
         @SubscribeEvent
         public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
-            WaypointMarkers.refresh(Minecraft.getInstance());
+            WaypointMarkers.join(Minecraft.getInstance());
         }
 
         @SubscribeEvent

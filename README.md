@@ -20,7 +20,7 @@ Download the jar for your Minecraft version and loader from [Modrinth](https://m
 
 - **Loaders**: Fabric (needs [Fabric API](https://modrinth.com/mod/fabric-api), [ModMenu](https://modrinth.com/mod/modmenu)
   optional) and NeoForge
-- **Minecraft**: 1.20.4 to 26.3 (no NeoForge build for 1.20.5)
+- **Minecraft**: 1.20.4 to 26.4 (no NeoForge build for 1.20.5)
 - Client only, not needed on servers
 
 ## Usage
@@ -40,10 +40,12 @@ Everything else is in the mod's settings screen (ModMenu on Fabric, the Mods lis
 ## Waypoints
 
 Waypoints need Minecraft 1.21.6 or newer. They're stored on your computer, one list per world or server, so they work anywhere.
+Turn **Enable waypoints** off in the settings to hide the whole feature.
 
 - **Locator bar**: up to 16 colored banners. Overworld waypoints also show in the Nether, and vice versa.
-- **Editing**: the Waypoints tab in the settings, also opened from the pause menu.
-- **Importing**: use the Import button, or drop a `.json` file on the settings screen.
+- **Last death**: an optional skull where you last died, faded in the other dimension, gone once you reach it.
+- **Editing**: the Waypoints tab in the settings, also opened from the pause menu. Its Settings button holds the waypoint options.
+- **Importing**: use the import icon, or drop a `.json` file on the settings screen.
 
 | Command                                          | Action                                                     |
 |--------------------------------------------------|------------------------------------------------------------|
@@ -96,12 +98,6 @@ Quick Info Panel is released under the [MIT License](LICENSE).
 
 > [!WARNING]
 > No generative AI was used to create Quick Info Panel's assets, and AI was not used to develop its core features. AI was used
-> as an assistant only for:
+> as an assistant for builds and CI, documentation, some features and refactoring.
 >
-> - setting up the GitHub workflows that build and release the mod
-> - migrating the build to Stonecutter, to support several Minecraft versions
-> - expanding this README with the installation, contributing and development sections
-> - some minor features, refactoring and changes
-> - some brainstorming and PoCs on future features
->
-> Every change is thoroughly reviewed by a human.
+> Every change is thoroughly reviewed by me.

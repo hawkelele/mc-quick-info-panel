@@ -35,8 +35,7 @@ public class QuickInfoPanelConfigScreen extends Screen {
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private final TabManager tabManager = new TabManager(this::addRenderableWidget, this::removeWidget);
     // Built once, so unsaved waypoint edits survive the screen being rebuilt on resize
-    private final List<Tab> tabs = new ArrayList<>();
-    private final List<ConfigTab> configTabs = new ArrayList<>();
+    private final List<ConfigTab> tabs = new ArrayList<>();
     private TabNavigationBar tabNavigationBar;
     private Button doneButton;
     private boolean openOnWaypoints = false;
@@ -53,35 +52,47 @@ public class QuickInfoPanelConfigScreen extends Screen {
         this.original = Config.read().copy();
         this.config = original.copy();
 
-        tabs.add(new GeneralTab(this, config, this::applyChanges));
+        tabs.add(new GeneralTab(this, config, this::applyChanges, this::refreshTabs));
         tabs.add(new PanelsTab(config, this::applyChanges));
         //? if >=1.21.6
-        tabs.add(new WaypointsTab(this, this::validate));
-        tabs.forEach(tab -> {
-            if (tab instanceof ConfigTab configTab) {
-                configTabs.add(configTab);
-            }
-        });
+        tabs.add(new WaypointsTab(this, config, this::applyChanges, this::validate));
     }
 
     @Override
     protected void init() {
-        Tab[] tabArray = tabs.toArray(new Tab[0]);
-        //? if >=26.2 {
-        tabNavigationBar = net.minecraft.client.gui.components.tabs.MenuTabBar.builder(tabManager, this.width).addTabs(tabArray).build();
-        //?} else {
-        /*tabNavigationBar = TabNavigationBar.builder(tabManager, this.width).addTabs(tabArray).build();
-        *///?}
-        addRenderableWidget(tabNavigationBar);
+        Tab current = tabManager.getCurrentTab();
+        buildTabBar(current != null ? current : openOnWaypoints ? tabs.get(tabs.size() - 1) : null);
 
         LinearLayout footer = layout.addToFooter(LinearLayout.horizontal().spacing(8));
         doneButton = footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> onClose()).build());
         footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> revertAndClose()).build());
         layout.visitWidgets(this::addRenderableWidget);
 
-        tabNavigationBar.selectTab(openOnWaypoints ? tabs.size() - 1 : 0, false);
         repositionElements();
         validate();
+    }
+
+    private void buildTabBar(Tab preferred) {
+        List<ConfigTab> shown = tabs.stream().filter(tab -> tab.shown(config)).toList();
+        Tab[] tabArray = shown.toArray(new Tab[0]);
+        //? if >=26.4 {
+        var tabBarBuilder = net.minecraft.client.gui.components.tabs.MenuTabBar.builder(tabManager, this.width);
+        shown.forEach(tab -> tabBarBuilder.addTab(tab.title(), tab));
+        tabNavigationBar = tabBarBuilder.build();
+        //?} else if >=26.2 {
+        /*tabNavigationBar = net.minecraft.client.gui.components.tabs.MenuTabBar.builder(tabManager, this.width).addTabs(tabArray).build();
+        *///?} else {
+        /*tabNavigationBar = TabNavigationBar.builder(tabManager, this.width).addTabs(tabArray).build();
+        *///?}
+        addRenderableWidget(tabNavigationBar);
+        tabNavigationBar.selectTab(Math.max(0, shown.indexOf(preferred)), false);
+    }
+
+    private void refreshTabs() {
+        Tab current = tabManager.getCurrentTab();
+        removeWidget(tabNavigationBar);
+        buildTabBar(current);
+        repositionElements();
     }
 
     @Override
@@ -106,7 +117,7 @@ public class QuickInfoPanelConfigScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
-        configTabs.forEach(ConfigTab::tick);
+        tabs.forEach(ConfigTab::tick);
     }
 
     // Ctrl+Tab and Ctrl+number switch tabs, like the vanilla tabbed screens
@@ -124,8 +135,17 @@ public class QuickInfoPanelConfigScreen extends Screen {
 
     // In a world, only dim the background instead of blurring it, so the panel stays readable
     // behind the screen while settings change
-    //? if >=26.1 {
+    //? if >=26.4 {
     @Override
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        if (this.minecraft != null && this.minecraft.level != null) {
+            extractTransparentBackground(graphics);
+        } else {
+            super.extractBackground(graphics);
+        }
+    }
+    //?} else if >=26.1 {
+    /*@Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (this.minecraft != null && this.minecraft.level != null) {
             extractTransparentBackground(graphics);
@@ -133,7 +153,7 @@ public class QuickInfoPanelConfigScreen extends Screen {
             super.extractBackground(graphics, mouseX, mouseY, partialTick);
         }
     }
-    //?} else {
+    *///?} else {
     /*@Override
     public void renderBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (this.minecraft != null && this.minecraft.level != null) {
@@ -146,18 +166,18 @@ public class QuickInfoPanelConfigScreen extends Screen {
 
     @Override
     public void onClose() {
-        configTabs.forEach(ConfigTab::save);
+        tabs.forEach(ConfigTab::save);
         ScreenUtils.open(parent);
     }
 
     @Override
     public void onFilesDrop(List<Path> files) {
-        configTabs.forEach(tab -> tab.filesDropped(files));
+        tabs.forEach(tab -> tab.filesDropped(files));
     }
 
     private void validate() {
         if (doneButton != null) {
-            doneButton.active = configTabs.stream().allMatch(ConfigTab::isValid);
+            doneButton.active = tabs.stream().allMatch(ConfigTab::isValid);
         }
     }
 

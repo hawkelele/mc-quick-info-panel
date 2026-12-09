@@ -20,6 +20,7 @@ public class Config {
     public boolean showSharedWaypoints = true;
     public boolean shareLanWaypoints = false;
     public boolean safeWaypointEditMode = false;
+    public boolean showDeathMarker = false;
     public boolean debugBounds = false;
 
     private static final List<Runnable> LISTENERS = new ArrayList<>();
@@ -63,6 +64,7 @@ public class Config {
         copy.showSharedWaypoints = showSharedWaypoints;
         copy.shareLanWaypoints = shareLanWaypoints;
         copy.safeWaypointEditMode = safeWaypointEditMode;
+        copy.showDeathMarker = showDeathMarker;
         copy.debugBounds = debugBounds;
         copy.panels = new LinkedHashMap<>(panels);
         return copy;

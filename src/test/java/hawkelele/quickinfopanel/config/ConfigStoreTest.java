@@ -30,6 +30,7 @@ public class ConfigStoreTest {
         Gson gson = new Gson();
         JsonObject parsed = gson.toJsonTree(parse("/config/partial.json")).getAsJsonObject();
         JsonObject defaults = gson.toJsonTree(new Config()).getAsJsonObject();
+        Assertions.assertFalse(parsed.get("showDeathMarker").getAsBoolean());
         Assertions.assertEquals("top-left", parsed.remove("layout").getAsString());
         defaults.remove("layout");
         Assertions.assertEquals(defaults, parsed);

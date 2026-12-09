@@ -11,13 +11,13 @@ import net.hawkelele.quickinfopanel.network.SharedWaypointsClient;
 import net.hawkelele.quickinfopanel.services.waypoints.WaypointColors;
 import net.hawkelele.quickinfopanel.services.waypoints.Waypoints;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.DyeColor;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.BiFunction;
+import java.util.stream.Stream;
 
 import static net.hawkelele.quickinfopanel.commands.QipCommands.string;
 import static net.hawkelele.quickinfopanel.gui.utils.ChatUtils.error;
@@ -37,9 +37,9 @@ public final class WaypointCommands {
                 .executes(ctx -> listWaypoints())
                 .then(QipCommands.<S>literal("add")
                         .executes(ctx -> addWaypoint(null, null))
-                        .then(QipCommands.<S, String>argument("name", StringArgumentType.string())
+                        .then(QipCommands.<S>argument("name", StringArgumentType.string())
                                 .executes(ctx -> addWaypoint(string(ctx, "name"), null))
-                                .then(QipCommands.<S, String>argument("coordinates", StringArgumentType.greedyString())
+                                .then(QipCommands.<S>argument("coordinates", StringArgumentType.greedyString())
                                         .executes(ctx -> addWaypoint(string(ctx, "name"), string(ctx, "coordinates")))
                                 )
                         )
@@ -50,14 +50,14 @@ public final class WaypointCommands {
                 .then(QipCommands.<S>literal("edit")
                         .then(WaypointCommands.<S>waypointArgument()
                                 .then(QipCommands.<S>literal("name")
-                                        .then(QipCommands.<S, String>argument("value", StringArgumentType.greedyString())
+                                        .then(QipCommands.<S>argument("value", StringArgumentType.greedyString())
                                                 .executes(ctx -> edit(ctx, (waypoints, waypoint) -> rename(waypoint, string(ctx, "value"))))))
                                 .then(QipCommands.<S>literal("coordinates")
-                                        .then(QipCommands.<S, String>argument("value", StringArgumentType.greedyString())
+                                        .then(QipCommands.<S>argument("value", StringArgumentType.greedyString())
                                                 .executes(ctx -> edit(ctx, (waypoints, waypoint) -> move(waypoint, string(ctx, "value"))))))
                                 .then(QipCommands.<S>literal("color")
-                                        .then(QipCommands.<S, String>argument("value", StringArgumentType.word())
-                                                .suggests((ctx, builder) -> SuggestionContext.suggest(Arrays.stream(DyeColor.values()).map(DyeColor::getName), builder))
+                                        .then(QipCommands.<S>argument("value", StringArgumentType.word())
+                                                .suggests(QipCommands.suggestions(() -> Arrays.stream(DyeColor.values()).map(DyeColor::getName)))
                                                 .executes(ctx -> edit(ctx, (waypoints, waypoint) -> recolor(waypoint, string(ctx, "value"))))))
                                 .then(QipCommands.<S>literal("show").executes(ctx -> edit(ctx, WaypointCommands::show)))
                                 .then(QipCommands.<S>literal("hide").executes(ctx -> edit(ctx, (waypoints, waypoint) -> hide(waypoint))))
@@ -66,9 +66,9 @@ public final class WaypointCommands {
     }
 
     private static <S> RequiredArgumentBuilder<S, String> waypointArgument() {
-        return QipCommands.<S, String>argument("waypoint", StringArgumentType.string())
-                .suggests((ctx, builder) -> !Waypoints.enabled() ? builder.buildFuture() : SuggestionContext.suggest(
-                        loadWaypoints().stream().map(waypoint -> StringArgumentType.escapeIfRequired(waypoint.name)), builder));
+        return QipCommands.<S>argument("waypoint", StringArgumentType.string())
+                .suggests(QipCommands.suggestions(() -> !Waypoints.enabled() ? Stream.empty()
+                        : loadWaypoints().stream().map(waypoint -> StringArgumentType.escapeIfRequired(waypoint.name))));
     }
 
     private static int disabled() {

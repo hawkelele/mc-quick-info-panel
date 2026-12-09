@@ -23,9 +23,15 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadHandler;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
-//? if >=1.21.9
+//? if >=1.21.9 {
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+//?} else {
+/^import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+^///?}
 *///?}
 
 public class SharingRegistry {
@@ -88,14 +94,27 @@ public class SharingRegistry {
     private static class PayloadSubscriber {
         @SubscribeEvent
         public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-            event.registrar("1").optional().playBidirectional(SharedWaypointsPayload.TYPE, SharedWaypointsPayload.CODEC,
-                    (payload, context) -> context.enqueueWork(() -> {
-                        if (context.player() instanceof ServerPlayer player) {
-                            SharedWaypointsServer.receiveFromGuest(player, payload.json());
-                        } else {
-                            SharedWaypointsClient.receive(payload.json());
-                        }
-                    }));
+            PayloadRegistrar registrar = event.registrar("1").optional();
+            IPayloadHandler<SharedWaypointsPayload> handler = (payload, context) -> context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player) {
+                    SharedWaypointsServer.receiveFromGuest(player, payload.json());
+                } else {
+                    SharedWaypointsClient.receive(payload.json());
+                }
+            });
+            //? if >=1.21.9 {
+            registrar.playBidirectional(SharedWaypointsPayload.TYPE, SharedWaypointsPayload.CODEC, handler, handler);
+            //?} else {
+            /^// This jar also runs on 1.21.8, where NeoForge needs the client handler passed separately
+            try {
+                PayloadRegistrar.class.getMethod("playBidirectional", CustomPacketPayload.Type.class, StreamCodec.class, IPayloadHandler.class, IPayloadHandler.class)
+                        .invoke(registrar, SharedWaypointsPayload.TYPE, SharedWaypointsPayload.CODEC, handler, handler);
+            } catch (NoSuchMethodException exception) {
+                registrar.playBidirectional(SharedWaypointsPayload.TYPE, SharedWaypointsPayload.CODEC, handler);
+            } catch (ReflectiveOperationException exception) {
+                throw new IllegalStateException(exception);
+            }
+            ^///?}
         }
     }
 

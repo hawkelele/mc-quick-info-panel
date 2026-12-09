@@ -1,25 +1,34 @@
 package net.hawkelele.quickinfopanel.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.hawkelele.quickinfopanel.Constants;
 import net.hawkelele.quickinfopanel.config.Config;
 import net.hawkelele.quickinfopanel.config.LayoutPreset;
 import net.minecraft.commands.CommandBuildContext;
+//? if >=26.4 {
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SerializableCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import net.minecraft.commands.suggestions.SuggestionContext;
+
+import java.util.concurrent.CompletableFuture;
+//?} else {
+/*import net.minecraft.commands.SharedSuggestionProvider;
+*///?}
 
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Locale;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static net.hawkelele.quickinfopanel.gui.utils.ChatUtils.error;
 import static net.hawkelele.quickinfopanel.gui.utils.ChatUtils.message;
@@ -41,8 +50,8 @@ public final class QipCommands {
                 .then(toggle)
                 .then(QipCommands.<S>literal("set")
                         .then(QipCommands.<S>literal("position")
-                                .then(QipCommands.<S, String>argument("preset", StringArgumentType.word())
-                                        .suggests(QipCommands::suggestPresets)
+                                .then(QipCommands.<S>argument("preset", StringArgumentType.word())
+                                        .suggests(suggestions(() -> Arrays.stream(LayoutPreset.values()).map(LayoutPreset::id)))
                                         .executes(ctx -> setLayout(string(ctx, "preset")))
                                 )
                         )
@@ -58,8 +67,16 @@ public final class QipCommands {
         return LiteralArgumentBuilder.literal(name);
     }
 
-    static <S, T> RequiredArgumentBuilder<S, T> argument(String name, ArgumentType<T> type) {
-        return RequiredArgumentBuilder.argument(name, type);
+    static <S> RequiredArgumentBuilder<S, String> argument(String name, StringArgumentType type) {
+        //? if >=26.4 {
+        return RequiredArgumentBuilder.argument(name, switch (type.getType()) {
+            case SINGLE_WORD -> StringArgument.word();
+            case QUOTABLE_PHRASE -> StringArgument.string();
+            case GREEDY_PHRASE -> StringArgument.greedyString();
+        });
+        //?} else {
+        /*return RequiredArgumentBuilder.argument(name, type);
+        *///?}
     }
 
     static <S> String string(CommandContext<S> ctx, String name) {
@@ -108,8 +125,23 @@ public final class QipCommands {
         return 1;
     }
 
-    private static <S> CompletableFuture<Suggestions> suggestPresets(CommandContext<S> ctx, SuggestionsBuilder builder) throws CommandSyntaxException {
-        return SuggestionContext.suggest(Arrays.stream(LayoutPreset.values()).map(LayoutPreset::id), builder);
+    static <S> SuggestionProvider<S> suggestions(Supplier<Stream<String>> values) {
+        //? if >=26.4 {
+        return new SerializableCustomSuggestion() {
+            @Override
+            public CompletableFuture<Suggestions> generate(CommandContext<? extends SuggestionContext> ctx, SuggestionsBuilder builder) {
+                return SuggestionContext.suggest(values.get(), builder);
+            }
+
+            // Only used to send server commands to clients, and these are client commands
+            @Override
+            public Type<? extends SerializableCustomSuggestion> type() {
+                return SuggestLiteralString.TYPE;
+            }
+        }.toBrigadier();
+        //?} else {
+        /*return (ctx, builder) -> SharedSuggestionProvider.suggest(values.get(), builder);
+        *///?}
     }
 
     private enum ToggleTarget {

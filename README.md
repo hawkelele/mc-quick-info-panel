@@ -84,8 +84,8 @@ in [`stonecutter.properties.toml`](stonecutter.properties.toml). Version-specifi
 
 ```bash
 ./gradlew build                                   # build every node
-./gradlew :26.3-fabric:runClient                  # play a node
-./gradlew :26.3-fabric:test                       # run the tests
+./gradlew :26.4-fabric:runClient                  # play a node
+./gradlew :26.4-fabric:test                       # run the tests
 ./gradlew "Set active project to 1.21-fabric"     # work on another version in the IDE
 ./gradlew "Reset active project"                  # switch back before committing
 ```
@@ -97,7 +97,7 @@ Quick Info Panel is released under the [MIT License](LICENSE).
 ## AI usage disclaimer
 
 > [!WARNING]
-> No generative AI was used to create Quick Info Panel's assets, and AI was not used to develop its core features. AI was used
+> No generative AI was used to create Quick Info Panel's assets, and AI was not used to develop its core features. AI was used recently
 > as an assistant for builds and CI, documentation, some features and refactoring.
 >
 > Every change is thoroughly reviewed by me.

@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.4.0]
+
+- Added support for Minecraft 26.4.
+- Added waypoints (Minecraft 1.21.6 and newer), shown on the vanilla locator bar. Waypoints from the other dimension can also be shown at their Overworld/Nether converted position.
+- Added a Waypoints tab to the settings screen to add, rename, move, recolor, hide and remove waypoints, sort them by creation, name or distance, and import them from a JSON file (pick one or drop it on the screen).
+- Added a waypoints button to the pause menu and an optional key binding to add a waypoint where you stand.
+- Added `/qip waypoints` commands to list, add, edit and remove waypoints.
+- Added an optional last death marker: a skull on the locator bar that shows where you last died, until you reach it. Off by default, turn it on in the waypoint settings.
+- Servers can share waypoints with every player through `config/quickinfopanel/server_waypoints.json`, and LAN hosts and guests can share their own waypoints with each other.
+- Added a safe edit mode that keeps waypoints read-only until you press their edit button; click a waypoint's coordinates to copy them.
+- Added a setting to turn all waypoint features off.
+- The settings screen is now split into tabs, with a Panels tab to show or hide each panel element.
+- The panel now moves up when it would overlap the game's HUD.
+- On NeoForge, the panel is now drawn behind the chat instead of over it.
+- On Minecraft 26.4, the arrows under locator bar markers are no longer hidden behind the hotbar.
+
+Fixed since 1.4.0-beta.1:
+
+- Fixed a crash at startup on newer NeoForge versions, caused by waypoint sharing.
+
 ## [1.4.0-beta.1]
 
 Beta: waypoints are new and may still change before 1.4.0.

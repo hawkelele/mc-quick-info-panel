@@ -40,4 +40,51 @@ public class ConfigStoreTest {
         return ConfigStore.parse(new InputStreamReader(ConfigStoreTest.class.getResourceAsStream(path), StandardCharsets.UTF_8));
     }
 }
-//?}
+//?} else if >=1.21.6 {
+/*import com.electronwill.nightconfig.core.CommentedConfig;
+import com.google.gson.Gson;
+import net.hawkelele.quickinfopanel.config.Config;
+import net.hawkelele.quickinfopanel.config.ConfigStore;
+import net.neoforged.fml.config.IConfigSpec;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+
+public class ConfigStoreTest {
+    @Test
+    void testEverySettingIsSaved() throws ReflectiveOperationException {
+        loadEmptyConfig();
+
+        Config config = new Config();
+        for (Field field : Config.class.getFields()) {
+            if (field.getType() == boolean.class && !Modifier.isStatic(field.getModifiers())) {
+                field.setBoolean(config, !field.getBoolean(config));
+            }
+        }
+        config.layout = "top-left";
+        config.panels.replaceAll((key, value) -> false);
+
+        // ConfigStore.save without writing the file
+        Field backing = ConfigStore.class.getDeclaredField("BACKING");
+        backing.setAccessible(true);
+        Method fromConfig = backing.getType().getDeclaredMethod("fromConfig", Config.class);
+        fromConfig.setAccessible(true);
+        fromConfig.invoke(backing.get(null), config);
+
+        Gson gson = new Gson();
+        Assertions.assertEquals(gson.toJsonTree(config), gson.toJsonTree(ConfigStore.snapshot()));
+    }
+
+    private static void loadEmptyConfig() throws ReflectiveOperationException {
+        CommentedConfig values = CommentedConfig.inMemory();
+        ConfigStore.spec().correct(values);
+        Constructor<?> loadedConfig = Class.forName("net.neoforged.fml.config.LoadedConfig").getDeclaredConstructors()[0];
+        loadedConfig.setAccessible(true);
+        ConfigStore.spec().acceptConfig((IConfigSpec.ILoadedConfig) loadedConfig.newInstance(values, null, null));
+    }
+}
+*///?}

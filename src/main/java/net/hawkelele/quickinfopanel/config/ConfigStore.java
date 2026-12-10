@@ -1,7 +1,6 @@
 package net.hawkelele.quickinfopanel.config;
 
 import net.hawkelele.quickinfopanel.Constants;
-import net.hawkelele.quickinfopanel.Platform;
 //? if fabric {
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -104,6 +103,7 @@ public class ConfigStore {
         private final ModConfigSpec.ConfigValue<Boolean> showSharedWaypoints;
         private final ModConfigSpec.ConfigValue<Boolean> shareLanWaypoints;
         private final ModConfigSpec.ConfigValue<Boolean> safeWaypointEditMode;
+        private final ModConfigSpec.ConfigValue<Boolean> showDeathMarker;
         private final ModConfigSpec.ConfigValue<Boolean> debugBounds;
         private final ModConfigSpec.ConfigValue<Boolean> coordinates;
         private final ModConfigSpec.ConfigValue<Boolean> compass;
@@ -140,6 +140,9 @@ public class ConfigStore {
             safeWaypointEditMode = builder.comment("Require pressing the edit button before changing a waypoint in the Waypoints tab")
                     .translation("settings." + Constants.MOD_ID + ".safe-waypoint-edit")
                     .define("safeWaypointEditMode", false);
+            showDeathMarker = builder.comment("Show a skull where you last died, until you reach it")
+                    .translation("settings." + Constants.MOD_ID + ".death-marker")
+                    .define("showDeathMarker", false);
 
             builder.push("panels");
             coordinates = builder.comment("Display the coordinates")
@@ -162,13 +165,9 @@ public class ConfigStore {
                     .define("weather", true);
             builder.pop();
 
-            if (Platform.isDevelopmentEnvironment()) {
-                debugBounds = builder.comment("Render debug bounds")
-                        .translation("settings." + Constants.MOD_ID + ".debug")
-                        .define("debugBounds", false);
-            } else {
-                debugBounds = builder.define("debugBounds", false);
-            }
+            debugBounds = builder.comment("Render debug bounds")
+                    .translation("settings." + Constants.MOD_ID + ".debug")
+                    .define("debugBounds", false);
         }
 
         private Config toConfig() {
@@ -182,6 +181,7 @@ public class ConfigStore {
             config.showSharedWaypoints = showSharedWaypoints.get();
             config.shareLanWaypoints = shareLanWaypoints.get();
             config.safeWaypointEditMode = safeWaypointEditMode.get();
+            config.showDeathMarker = showDeathMarker.get();
             config.debugBounds = debugBounds.get();
             config.panels.put("coordinates", coordinates.get());
             config.panels.put("compass", compass.get());
@@ -202,6 +202,7 @@ public class ConfigStore {
             showSharedWaypoints.set(config.showSharedWaypoints);
             shareLanWaypoints.set(config.shareLanWaypoints);
             safeWaypointEditMode.set(config.safeWaypointEditMode);
+            showDeathMarker.set(config.showDeathMarker);
             debugBounds.set(config.debugBounds);
             coordinates.set(config.panels.getOrDefault("coordinates", true));
             compass.set(config.panels.getOrDefault("compass", true));

@@ -134,22 +134,27 @@ public class Layout extends Element {
             }
         }
 
+        boolean first = true;
         for (Element child : visibleChildren()) {
             if (alignment == Alignment.CENTER) {
                 currentX = (getWidth() / 2) - (child.getWidth() / 2);
             }
 
-            child.render(currentX, currentY);
-
-            if (direction == Direction.HORIZONTAL) {
-                if (reverse) {
+            // Reversed children stack before the previous one, so they move back by their own size
+            if (reverse && !first) {
+                if (direction == Direction.HORIZONTAL) {
                     currentX -= child.getWidth() + currentGap;
                 } else {
-                    currentX += child.getWidth() + currentGap;
-                }
-            } else {
-                if (reverse) {
                     currentY -= child.getHeight() + currentGap;
+                }
+            }
+
+            child.render(currentX, currentY);
+            first = false;
+
+            if (!reverse) {
+                if (direction == Direction.HORIZONTAL) {
+                    currentX += child.getWidth() + currentGap;
                 } else {
                     currentY += child.getHeight() + currentGap;
                 }

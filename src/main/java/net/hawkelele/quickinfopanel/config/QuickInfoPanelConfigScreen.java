@@ -1,18 +1,17 @@
 package net.hawkelele.quickinfopanel.config;
 
-// A vanilla screen: ModMenu opens it on Fabric, and NeoForge uses it before its own
-// config screen exists (1.21)
-//? if fabric || <1.21 {
 import net.hawkelele.quickinfopanel.Constants;
-import net.hawkelele.quickinfopanel.Platform;
+import net.hawkelele.quickinfopanel.config.tabs.ConfigTab;
+import net.hawkelele.quickinfopanel.config.tabs.GeneralTab;
+import net.hawkelele.quickinfopanel.config.tabs.PanelsTab;
+//? if >=1.21.6
+import net.hawkelele.quickinfopanel.config.tabs.WaypointsTab;
+import net.hawkelele.quickinfopanel.config.utils.ScreenUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.components.tabs.GridLayoutTab;
 import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.components.tabs.TabManager;
 import net.minecraft.client.gui.components.tabs.TabNavigationBar;
-import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -23,27 +22,11 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 
 public class QuickInfoPanelConfigScreen extends Screen {
-    private static final int BUTTON_WIDTH = 220;
-    private static final String SETTINGS = "settings." + Constants.MOD_ID + ".";
-
-    // Panel key -> translation suffix of its description ("clock" is described as "time")
-    private static final Map<String, String> PANEL_DESCRIPTIONS = Map.of(
-            "coordinates", "coordinates",
-            "compass", "compass",
-            "clock", "time",
-            "opposite", "opposite",
-            "biome", "biome",
-            "weather", "weather"
-    );
-
     private final Screen parent;
     // The config as it was when the screen opened, restored by Cancel
     private final Config original;
@@ -51,27 +34,50 @@ public class QuickInfoPanelConfigScreen extends Screen {
     private final Config config;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private final TabManager tabManager = new TabManager(this::addRenderableWidget, this::removeWidget);
+    // Built once, so unsaved waypoint edits survive the screen being rebuilt on resize
+    private final List<ConfigTab> tabs = new ArrayList<>();
     private TabNavigationBar tabNavigationBar;
+    private Button doneButton;
+    private boolean openOnWaypoints = false;
+
+    public static QuickInfoPanelConfigScreen waypoints(Screen parent) {
+        QuickInfoPanelConfigScreen screen = new QuickInfoPanelConfigScreen(parent);
+        screen.openOnWaypoints = true;
+        return screen;
+    }
 
     public QuickInfoPanelConfigScreen(Screen parent) {
         super(Component.translatable("title." + Constants.MOD_ID + ".config"));
         this.parent = parent;
-        this.original = copyOf(Config.read());
-        this.config = copyOf(original);
+        this.original = Config.read().copy();
+        this.config = original.copy();
+
+        tabs.add(new GeneralTab(this, config, this::applyChanges, this::refreshTabs));
+        tabs.add(new PanelsTab(config, this::applyChanges));
+        //? if >=1.21.6
+        tabs.add(new WaypointsTab(this, config, this::applyChanges, this::validate));
     }
 
     @Override
     protected void init() {
-        List<TitledTab> tabs = new ArrayList<>();
-        tabs.add(new GeneralTab());
-        if (Config.isSingleElementHidingEnabled()) {
-            tabs.add(new PanelsTab());
-        }
-        Tab[] tabArray = tabs.toArray(new Tab[0]);
+        Tab current = tabManager.getCurrentTab();
+        buildTabBar(current != null ? current : openOnWaypoints ? tabs.get(tabs.size() - 1) : null);
 
+        LinearLayout footer = layout.addToFooter(LinearLayout.horizontal().spacing(8));
+        doneButton = footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> onClose()).build());
+        footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> revertAndClose()).build());
+        layout.visitWidgets(this::addRenderableWidget);
+
+        repositionElements();
+        validate();
+    }
+
+    private void buildTabBar(Tab preferred) {
+        List<ConfigTab> shown = tabs.stream().filter(tab -> tab.shown(config)).toList();
+        Tab[] tabArray = shown.toArray(new Tab[0]);
         //? if >=26.4 {
         var tabBarBuilder = net.minecraft.client.gui.components.tabs.MenuTabBar.builder(tabManager, this.width);
-        tabs.forEach(tab -> tabBarBuilder.addTab(tab.title, tab));
+        shown.forEach(tab -> tabBarBuilder.addTab(tab.title(), tab));
         tabNavigationBar = tabBarBuilder.build();
         //?} else if >=26.2 {
         /*tabNavigationBar = net.minecraft.client.gui.components.tabs.MenuTabBar.builder(tabManager, this.width).addTabs(tabArray).build();
@@ -79,13 +85,13 @@ public class QuickInfoPanelConfigScreen extends Screen {
         /*tabNavigationBar = TabNavigationBar.builder(tabManager, this.width).addTabs(tabArray).build();
         *///?}
         addRenderableWidget(tabNavigationBar);
+        tabNavigationBar.selectTab(Math.max(0, shown.indexOf(preferred)), false);
+    }
 
-        LinearLayout footer = layout.addToFooter(LinearLayout.horizontal().spacing(8));
-        footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> onClose()).build());
-        footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> revertAndClose()).build());
-        layout.visitWidgets(this::addRenderableWidget);
-
-        tabNavigationBar.selectTab(0, false);
+    private void refreshTabs() {
+        Tab current = tabManager.getCurrentTab();
+        removeWidget(tabNavigationBar);
+        buildTabBar(current);
         repositionElements();
     }
 
@@ -106,6 +112,12 @@ public class QuickInfoPanelConfigScreen extends Screen {
         tabManager.setTabArea(new ScreenRectangle(0, tabBottom, this.width, this.height - layout.getFooterHeight() - tabBottom));
         layout.setHeaderHeight(tabBottom);
         layout.arrangeElements();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        tabs.forEach(ConfigTab::tick);
     }
 
     // Ctrl+Tab and Ctrl+number switch tabs, like the vanilla tabbed screens
@@ -154,18 +166,24 @@ public class QuickInfoPanelConfigScreen extends Screen {
 
     @Override
     public void onClose() {
-        if (this.minecraft != null) {
-            //? if >=1.21.9 {
-            this.minecraft.setScreenAndShow(parent);
-            //?} else {
-            /*this.minecraft.setScreen(parent);
-            *///?}
+        tabs.forEach(ConfigTab::save);
+        ScreenUtils.open(parent);
+    }
+
+    @Override
+    public void onFilesDrop(List<Path> files) {
+        tabs.forEach(tab -> tab.filesDropped(files));
+    }
+
+    private void validate() {
+        if (doneButton != null) {
+            doneButton.active = tabs.stream().allMatch(ConfigTab::isValid);
         }
     }
 
     private void revertAndClose() {
         write(original);
-        onClose();
+        ScreenUtils.open(parent);
     }
 
     private void applyChanges() {
@@ -175,98 +193,10 @@ public class QuickInfoPanelConfigScreen extends Screen {
     private static void write(Config values) {
         try {
             // A copy, so the stored config never aliases the one this screen keeps editing
-            Config.write(copyOf(values));
+            Config.write(values.copy());
         } catch (IOException exception) {
             Constants.LOG.error("Failed to write config", exception);
         }
     }
 
-    private static class TitledTab extends GridLayoutTab {
-        final Component title;
-
-        TitledTab(Component title) {
-            //? if <26.4
-            /*super(title);*/
-            this.title = title;
-        }
-    }
-
-    private class GeneralTab extends TitledTab {
-        GeneralTab() {
-            super(Component.translatable("modmenu." + Constants.MOD_ID + ".categories.general"));
-            GridLayout.RowHelper rows = layout.rowSpacing(4).createRowHelper(1);
-            rows.addChild(toggleButton(SETTINGS + "enable", SETTINGS + "enable.description",
-                    () -> config.displayMainPanel, value -> config.displayMainPanel = value));
-            rows.addChild(toggleButton(SETTINGS + "enable-alt-info", SETTINGS + "enable-alt-info.description",
-                    () -> config.displaySecondaryPanel, value -> config.displaySecondaryPanel = value));
-            rows.addChild(Button.builder(layoutLabel(), button -> {
-                        config.layout = nextLayoutPreset().id();
-                        button.setMessage(layoutLabel());
-                        applyChanges();
-                    })
-                    .width(BUTTON_WIDTH)
-                    .tooltip(Tooltip.create(Component.translatable("position." + Constants.MOD_ID + ".description")
-                            .append("\n")
-                            .append(Component.translatable("position." + Constants.MOD_ID + ".warning"))))
-                    .build());
-            rows.addChild(toggleButton(SETTINGS + "compass-axis", SETTINGS + "compass-axis.description",
-                    () -> config.showCompassAxis, value -> config.showCompassAxis = value));
-            if (Platform.isDevelopmentEnvironment()) {
-                rows.addChild(toggleButton(SETTINGS + "debug", SETTINGS + "debug.description",
-                        () -> config.debugBounds, value -> config.debugBounds = value));
-            }
-        }
-    }
-
-    private class PanelsTab extends TitledTab {
-        PanelsTab() {
-            super(Component.translatable(Constants.MOD_ID + ".configuration.panels"));
-            GridLayout.RowHelper rows = layout.rowSpacing(4).createRowHelper(1);
-            for (String key : Config.PANEL_KEYS) {
-                rows.addChild(toggleButton(Constants.MOD_ID + ".configuration.panels." + key,
-                        SETTINGS + "panels." + PANEL_DESCRIPTIONS.getOrDefault(key, key) + ".description",
-                        () -> config.panels.getOrDefault(key, true), value -> config.panels.put(key, value)));
-            }
-        }
-    }
-
-    private Button toggleButton(String labelKey, String descriptionKey, BooleanSupplier getter, Consumer<Boolean> setter) {
-        return Button.builder(toggleLabel(labelKey, getter.getAsBoolean()), button -> {
-                    setter.accept(!getter.getAsBoolean());
-                    button.setMessage(toggleLabel(labelKey, getter.getAsBoolean()));
-                    applyChanges();
-                })
-                .width(BUTTON_WIDTH)
-                .tooltip(Tooltip.create(Component.translatable(descriptionKey)))
-                .build();
-    }
-
-    private static Component toggleLabel(String translationKey, boolean value) {
-        return CommonComponents.optionNameValue(Component.translatable(translationKey), CommonComponents.optionStatus(value));
-    }
-
-    private Component layoutLabel() {
-        return CommonComponents.optionNameValue(
-                Component.translatable("position." + Constants.MOD_ID + ".label"),
-                LayoutPreset.fromId(config.layout).getTranslatedName()
-        );
-    }
-
-    private LayoutPreset nextLayoutPreset() {
-        LayoutPreset[] values = LayoutPreset.values();
-        LayoutPreset current = LayoutPreset.fromId(config.layout);
-        return values[(current.ordinal() + 1) % values.length];
-    }
-
-    private static Config copyOf(Config source) {
-        Config copy = new Config();
-        copy.displayMainPanel = source.displayMainPanel;
-        copy.displaySecondaryPanel = source.displaySecondaryPanel;
-        copy.layout = source.layout;
-        copy.showCompassAxis = source.showCompassAxis;
-        copy.debugBounds = source.debugBounds;
-        copy.panels = new LinkedHashMap<>(source.panels);
-        return copy;
-    }
 }
-//?}

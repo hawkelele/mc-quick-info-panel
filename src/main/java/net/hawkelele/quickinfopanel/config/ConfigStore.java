@@ -1,14 +1,15 @@
 package net.hawkelele.quickinfopanel.config;
 
 import net.hawkelele.quickinfopanel.Constants;
-import net.hawkelele.quickinfopanel.Platform;
 //? if fabric {
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
 
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -23,6 +24,7 @@ import org.apache.commons.lang3.tuple.Pair;
 public class ConfigStore {
     //? if fabric {
     private static final String PATH = "config/quickinfopanel.json";
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static Config latestConfig;
 
     public static Config read() {
@@ -38,16 +40,13 @@ public class ConfigStore {
             }
 
             try (FileReader reader = new FileReader(PATH)) {
-                Gson gson = new GsonBuilder().setPrettyPrinting().create();
-                config = gson.fromJson(reader, Config.class);
-                if (config == null) {
-                    config = new Config();
-                    try (FileWriter writer = new FileWriter(PATH)) {
-                        gson.toJson(config, writer);
-                    }
-                }
+                config = parse(reader);
             }
-        } catch (IOException exception) {
+            if (config == null) {
+                config = new Config();
+                save(config);
+            }
+        } catch (IOException | JsonParseException exception) {
             Constants.LOG.error("Failed to read config", exception);
             config = new Config();
         }
@@ -56,10 +55,13 @@ public class ConfigStore {
         return config;
     }
 
+    public static Config parse(Reader reader) {
+        return GSON.fromJson(reader, Config.class);
+    }
+
     public static void save(Config config) throws IOException {
-        Gson gson = new GsonBuilder().setPrettyPrinting().create();
         try (FileWriter writer = new FileWriter(PATH)) {
-            gson.toJson(config, writer);
+            GSON.toJson(config, writer);
         }
 
         latestConfig = config;
@@ -96,6 +98,12 @@ public class ConfigStore {
         private final ModConfigSpec.ConfigValue<Boolean> displaySecondaryPanel;
         private final ModConfigSpec.EnumValue<NeoForgeLayoutPreset> layout;
         private final ModConfigSpec.ConfigValue<Boolean> showCompassAxis;
+        private final ModConfigSpec.ConfigValue<Boolean> enableWaypoints;
+        private final ModConfigSpec.ConfigValue<Boolean> showConvertedWaypoints;
+        private final ModConfigSpec.ConfigValue<Boolean> showSharedWaypoints;
+        private final ModConfigSpec.ConfigValue<Boolean> shareLanWaypoints;
+        private final ModConfigSpec.ConfigValue<Boolean> safeWaypointEditMode;
+        private final ModConfigSpec.ConfigValue<Boolean> showDeathMarker;
         private final ModConfigSpec.ConfigValue<Boolean> debugBounds;
         private final ModConfigSpec.ConfigValue<Boolean> coordinates;
         private final ModConfigSpec.ConfigValue<Boolean> compass;
@@ -117,44 +125,49 @@ public class ConfigStore {
             showCompassAxis = builder.comment("Show which axis you face next to the compass letter, e.g. N (Z-)")
                     .translation("settings." + Constants.MOD_ID + ".compass-axis")
                     .define("showCompassAxis", false);
+            enableWaypoints = builder.comment("Show your waypoints on a compass line")
+                    .translation("settings." + Constants.MOD_ID + ".waypoints")
+                    .define("enableWaypoints", true);
+            showConvertedWaypoints = builder.comment("Show Overworld waypoints in the Nether and Nether waypoints in the Overworld, at converted coordinates")
+                    .translation("settings." + Constants.MOD_ID + ".converted-waypoints")
+                    .define("showConvertedWaypoints", true);
+            showSharedWaypoints = builder.comment("Show the waypoints shared by the server or LAN host in the Waypoints tab")
+                    .translation("settings." + Constants.MOD_ID + ".shared-waypoints")
+                    .define("showSharedWaypoints", true);
+            shareLanWaypoints = builder.comment("Share this world's waypoints with players who join it over LAN")
+                    .translation("settings." + Constants.MOD_ID + ".share-lan-waypoints")
+                    .define("shareLanWaypoints", false);
+            safeWaypointEditMode = builder.comment("Require pressing the edit button before changing a waypoint in the Waypoints tab")
+                    .translation("settings." + Constants.MOD_ID + ".safe-waypoint-edit")
+                    .define("safeWaypointEditMode", false);
+            showDeathMarker = builder.comment("Show a skull where you last died, until you reach it")
+                    .translation("settings." + Constants.MOD_ID + ".death-marker")
+                    .define("showDeathMarker", false);
 
-            if (Config.isSingleElementHidingEnabled()) {
-                builder.push("panels");
-                coordinates = builder.comment("Display the coordinates")
-                        .translation("settings." + Constants.MOD_ID + ".panels.coordinates")
-                        .define("coordinates", true);
-                compass = builder.comment("Display the compass")
-                        .translation("settings." + Constants.MOD_ID + ".panels.compass")
-                        .define("compass", true);
-                clock = builder.comment("Display the current time")
-                        .translation("settings." + Constants.MOD_ID + ".panels.time")
-                        .define("clock", true);
-                opposite = builder.comment("Display opposite coordinates")
-                        .translation("settings." + Constants.MOD_ID + ".panels.opposite")
-                        .define("opposite", true);
-                biome = builder.comment("Display the current biome")
-                        .translation("settings." + Constants.MOD_ID + ".panels.biome")
-                        .define("biome", true);
-                weather = builder.comment("Display the weather")
-                        .translation("settings." + Constants.MOD_ID + ".panels.weather")
-                        .define("weather", true);
-                builder.pop();
-            } else {
-                coordinates = null;
-                compass = null;
-                clock = null;
-                opposite = null;
-                biome = null;
-                weather = null;
-            }
+            builder.push("panels");
+            coordinates = builder.comment("Display the coordinates")
+                    .translation("settings." + Constants.MOD_ID + ".panels.coordinates")
+                    .define("coordinates", true);
+            compass = builder.comment("Display the compass")
+                    .translation("settings." + Constants.MOD_ID + ".panels.compass")
+                    .define("compass", true);
+            clock = builder.comment("Display the current time")
+                    .translation("settings." + Constants.MOD_ID + ".panels.time")
+                    .define("clock", true);
+            opposite = builder.comment("Display opposite coordinates")
+                    .translation("settings." + Constants.MOD_ID + ".panels.opposite")
+                    .define("opposite", true);
+            biome = builder.comment("Display the current biome")
+                    .translation("settings." + Constants.MOD_ID + ".panels.biome")
+                    .define("biome", true);
+            weather = builder.comment("Display the weather")
+                    .translation("settings." + Constants.MOD_ID + ".panels.weather")
+                    .define("weather", true);
+            builder.pop();
 
-            if (Platform.isDevelopmentEnvironment()) {
-                debugBounds = builder.comment("Render debug bounds")
-                        .translation("settings." + Constants.MOD_ID + ".debug")
-                        .define("debugBounds", false);
-            } else {
-                debugBounds = builder.define("debugBounds", false);
-            }
+            debugBounds = builder.comment("Render debug bounds")
+                    .translation("settings." + Constants.MOD_ID + ".debug")
+                    .define("debugBounds", false);
         }
 
         private Config toConfig() {
@@ -163,15 +176,19 @@ public class ConfigStore {
             config.displaySecondaryPanel = displaySecondaryPanel.get();
             config.layout = layout.get().preset.id();
             config.showCompassAxis = showCompassAxis.get();
+            config.enableWaypoints = enableWaypoints.get();
+            config.showConvertedWaypoints = showConvertedWaypoints.get();
+            config.showSharedWaypoints = showSharedWaypoints.get();
+            config.shareLanWaypoints = shareLanWaypoints.get();
+            config.safeWaypointEditMode = safeWaypointEditMode.get();
+            config.showDeathMarker = showDeathMarker.get();
             config.debugBounds = debugBounds.get();
-            if (Config.isSingleElementHidingEnabled()) {
-                config.panels.put("coordinates", coordinates.get());
-                config.panels.put("compass", compass.get());
-                config.panels.put("clock", clock.get());
-                config.panels.put("opposite", opposite.get());
-                config.panels.put("biome", biome.get());
-                config.panels.put("weather", weather.get());
-            }
+            config.panels.put("coordinates", coordinates.get());
+            config.panels.put("compass", compass.get());
+            config.panels.put("clock", clock.get());
+            config.panels.put("opposite", opposite.get());
+            config.panels.put("biome", biome.get());
+            config.panels.put("weather", weather.get());
             return config;
         }
 
@@ -180,15 +197,19 @@ public class ConfigStore {
             displaySecondaryPanel.set(config.displaySecondaryPanel);
             layout.set(NeoForgeLayoutPreset.fromPreset(LayoutPreset.fromId(config.layout)));
             showCompassAxis.set(config.showCompassAxis);
+            enableWaypoints.set(config.enableWaypoints);
+            showConvertedWaypoints.set(config.showConvertedWaypoints);
+            showSharedWaypoints.set(config.showSharedWaypoints);
+            shareLanWaypoints.set(config.shareLanWaypoints);
+            safeWaypointEditMode.set(config.safeWaypointEditMode);
+            showDeathMarker.set(config.showDeathMarker);
             debugBounds.set(config.debugBounds);
-            if (Config.isSingleElementHidingEnabled()) {
-                coordinates.set(config.panels.getOrDefault("coordinates", true));
-                compass.set(config.panels.getOrDefault("compass", true));
-                clock.set(config.panels.getOrDefault("clock", true));
-                opposite.set(config.panels.getOrDefault("opposite", true));
-                biome.set(config.panels.getOrDefault("biome", true));
-                weather.set(config.panels.getOrDefault("weather", true));
-            }
+            coordinates.set(config.panels.getOrDefault("coordinates", true));
+            compass.set(config.panels.getOrDefault("compass", true));
+            clock.set(config.panels.getOrDefault("clock", true));
+            opposite.set(config.panels.getOrDefault("opposite", true));
+            biome.set(config.panels.getOrDefault("biome", true));
+            weather.set(config.panels.getOrDefault("weather", true));
         }
     }
 

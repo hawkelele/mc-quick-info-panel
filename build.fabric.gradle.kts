@@ -9,6 +9,12 @@ val loader = "fabric"
 val modId = property("mod.id") as String
 val modName = property("mod.name") as String
 val modVersion = property("mod.version") as String
+// Pre-release versions (1.4.0-beta.1) only reach players who opt in to that channel
+val releaseChannel = when {
+    "-alpha" in modVersion -> "alpha"
+    "-beta" in modVersion -> "beta"
+    else -> "release"
+}
 val modAuthor = property("mod.author") as String
 val modLicense = property("mod.license") as String
 val modCredits = property("mod.credits") as String
@@ -117,9 +123,9 @@ val changelogText = if (releaseNotes.exists()) releaseNotes.readText() else ""
 modrinth {
     token = System.getenv("MODRINTH_TOKEN")
     projectId = modrinthProjectId
-    versionNumber = version.toString()
+    versionNumber = "$modVersion+$loader-${mcReleases.first()}"
     versionName = "$modName $version"
-    versionType = "release"
+    versionType = releaseChannel
     uploadFile.set(loomx.modJar)
     gameVersions.set(mcReleases)
     loaders.set(listOf(loader))
@@ -134,7 +140,7 @@ tasks.register<net.darkhax.curseforgegradle.TaskPublishCurseForge>("curseforge")
     apiToken = System.getenv("CURSEFORGE_TOKEN")
     val mainFile = upload(curseforgeProjectId, loomx.modJar)
     mainFile.displayName = "$modName $version"
-    mainFile.releaseType = "release"
+    mainFile.releaseType = releaseChannel
     mainFile.changelog = changelogText
     mainFile.changelogType = "markdown"
     mainFile.addModLoader("Fabric")

@@ -5,7 +5,7 @@ mod.id = "quickinfopanel"
 mod.name = "Quick Info Panel"
 mod.group = "net.hawkelele.quickinfopanel"
 # Mod version only; each jar gets `+<loader>-<minecraft versions>` appended (e.g. 1.3.1+fabric-26.3)
-mod.version = "1.3.1"
+mod.version = "1.4.0-beta.1"
 mod.author = "Hawkelele"
 mod.license = "MIT"
 mod.credits = ""

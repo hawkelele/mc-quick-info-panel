@@ -34,11 +34,7 @@ public class Text extends Element {
     public void render(int x, int y) {
         GuiGraphicsExtractor context = Graphics.get();
         Font font = Minecraft.getInstance().font;
-        //? if >=26.1 {
-        context.text(font, text, x, y, CommonColors.WHITE);
-        //?} else {
-        /*context.drawString(font, text, x, y, CommonColors.WHITE);
-        *///?}
+        Graphics.text(context, font, text, x, y, CommonColors.WHITE);
         renderDebugBounds(x, y, 0xFF44FF44);
     }
 }

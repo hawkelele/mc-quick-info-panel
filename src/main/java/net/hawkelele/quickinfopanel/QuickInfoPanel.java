@@ -3,7 +3,12 @@ package net.hawkelele.quickinfopanel;
 import net.hawkelele.quickinfopanel.registry.HudRegistry;
 import net.hawkelele.quickinfopanel.registry.CommandsRegistry;
 import net.hawkelele.quickinfopanel.registry.KeybindsRegistry;
+//? if >=1.21.6 {
+import net.hawkelele.quickinfopanel.registry.SharingRegistry;
+import net.hawkelele.quickinfopanel.registry.WaypointsRegistry;
+//?}
 //? if fabric {
+import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.ModInitializer;
 //?} else {
 /*import net.hawkelele.quickinfopanel.config.Config;
@@ -13,11 +18,8 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
-//? if >=1.21 {
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-//?} else {
-/^import net.hawkelele.quickinfopanel.config.QuickInfoPanelConfigScreen;
-^///?}
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.hawkelele.quickinfopanel.config.QuickInfoPanelConfigScreen;
 //? if >=1.20.5 {
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 //?} else {
@@ -27,10 +29,16 @@ import net.neoforged.neoforge.client.ConfigScreenHandler;
 *///?}
 
 //? if fabric {
-public class QuickInfoPanel implements ModInitializer {
+public class QuickInfoPanel implements ModInitializer, ClientModInitializer {
 
     @Override
     public void onInitialize() {
+        //? if >=1.21.6
+        SharingRegistry.registerSharing();
+    }
+
+    @Override
+    public void onInitializeClient() {
         init();
     }
 //?} else {
@@ -49,16 +57,21 @@ public class QuickInfoPanel {
         //?} else {
         /^ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ConfigStore.spec());
         ^///?}
-        //? if >=1.21 {
-        modContainer.registerExtensionPoint(IConfigScreenFactory.class, (mc, parent) -> new ConfigurationScreen(modContainer, parent));
-        //?} else if >=1.20.5 {
-        /^// NeoForge's own config screen arrives in 1.21
+        //? if >=1.20.5 {
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, (mc, parent) -> new QuickInfoPanelConfigScreen(parent));
-        ^///?} else {
+        //?} else {
         /^ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new QuickInfoPanelConfigScreen(parent)));
         ^///?}
         modBus.addListener(this::onConfigEvent);
-        init();
+        //? if >=1.21.6
+        SharingRegistry.registerSharing();
+        //? if >=1.21.9 {
+        if (FMLEnvironment.getDist().isClient()) {
+        //?} else {
+        /^if (FMLEnvironment.dist.isClient()) {
+        ^///?}
+            init();
+        }
     }
 
     private void onConfigEvent(ModConfigEvent event) {
@@ -70,11 +83,12 @@ public class QuickInfoPanel {
 
     private static void init() {
         HudRegistry.registerHud();
-
         KeybindsRegistry.registerKeybinds();
         CommandsRegistry.registerCommands();
-
-        if (Platform.isModLoaded("quickinfopanel")) {
-        }
+        //? if >=1.21.6 {
+        WaypointsRegistry.registerWaypointsRefreshCallback();
+        WaypointsRegistry.registerConfigListener();
+        SharingRegistry.registerSharingClient();
+        //?}
     }
 }

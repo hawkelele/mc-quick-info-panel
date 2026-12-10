@@ -6,7 +6,7 @@
   "mixins": [],
   "client": [
     "MixinGui",
-    "MixinMinecraft"
+    "MixinPauseScreen"
   ],
   "server": [],
   "injectors": {

@@ -30,6 +30,6 @@ public class Clock {
     }
 
     public String getIconPath() {
-        return "texture/gui/clock/clock_" + getDayPeriod() + ".png";
+        return "textures/gui/clock/clock_" + getDayPeriod() + ".png";
     }
 }

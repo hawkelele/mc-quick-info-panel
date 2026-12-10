@@ -8,7 +8,7 @@
 A simple client-only mod for Minecraft that adds a little heads-up display with info about
 **the direction you're facing**, **your current coordinates** and **the current time of the day**.
 It also displays the current biome, weather, and the corresponding coordinates in the Nether while you're in the Overworld,
-and vice versa while you're in the Nether.
+and vice versa while you're in the Nether. From Minecraft 1.21.6 it can also show your waypoints on the locator bar.
 
 <img alt="The Quick Info Panel above the hotbar" src="assets/img.png" width="100%"/>
 
@@ -28,14 +28,31 @@ Download the jar for your Minecraft version and loader from [Modrinth](https://m
 | Key | Action                                                                  |
 |-----|-------------------------------------------------------------------------|
 | `B` | Toggle the mod on or off                                                |
-| `N` | Toggle the opposite dimension's coordinates and biome/weather info      |
+| `N` | Toggle the converted coordinates and biome/weather info                |
 | `,` | Toggle the layout debug view                                            |
+| –   | Add a waypoint where you stand (unbound)                                |
 
 > All keybindings can be configured in the game's own Key Binds settings page under the Quick Info Panel section.
 
-In single-player, `/qip toggle <main|secondary|axis|debug>` and `/qip set position <preset>` change the same settings
-from the chat. Everything else, including the panel's position, is in the mod's settings screen (ModMenu on Fabric,
-the Mods list on NeoForge).
+`/qip toggle <main|secondary|axis|debug>` and `/qip set position <preset>` change the same settings from the chat.
+Everything else is in the mod's settings screen (ModMenu on Fabric, the Mods list on NeoForge).
+
+## Waypoints
+
+Waypoints need Minecraft 1.21.6 or newer. They're stored on your computer, one list per world or server, so they work anywhere.
+Turn **Enable waypoints** off in the settings to hide the whole feature.
+
+- **Locator bar**: up to 16 colored banners. Overworld waypoints also show in the Nether, and vice versa.
+- **Last death**: an optional skull where you last died, faded in the other dimension, gone once you reach it.
+- **Editing**: the Waypoints tab in the settings, also opened from the pause menu. Its Settings button holds the waypoint options.
+- **Importing**: use the import icon, or drop a `.json` file on the settings screen.
+
+| Command                                          | Action                                                     |
+|--------------------------------------------------|------------------------------------------------------------|
+| `/qip waypoints`                                 | List your waypoints and the shared ones                    |
+| `/qip waypoints add [name] [x y z \| x z]`       | Add a waypoint, where you stand by default                 |
+| `/qip waypoints edit <waypoint> <field> [value]` | Change `name`, `coordinates`, `color`, or `show`/`hide` it |
+| `/qip waypoints remove <waypoint>`               | Delete a waypoint                                          |
 
 ## Contributing
 
@@ -67,8 +84,8 @@ in [`stonecutter.properties.toml`](stonecutter.properties.toml). Version-specifi
 
 ```bash
 ./gradlew build                                   # build every node
-./gradlew :26.3-fabric:runClient                  # play a node
-./gradlew :26.3-fabric:test                       # run the tests
+./gradlew :26.4-fabric:runClient                  # play a node
+./gradlew :26.4-fabric:test                       # run the tests
 ./gradlew "Set active project to 1.21-fabric"     # work on another version in the IDE
 ./gradlew "Reset active project"                  # switch back before committing
 ```
@@ -80,13 +97,7 @@ Quick Info Panel is released under the [MIT License](LICENSE).
 ## AI usage disclaimer
 
 > [!WARNING]
-> No generative AI was used to create Quick Info Panel's assets, and AI was not used to develop its core features. AI was used
-> as an assistant only for:
->
-> - setting up builds, and GitHub workflows
-> - migrating the build to Stonecutter, to support several Minecraft versions
-> - expanding this README with the installation, contributing and development sections
-> - some minor features and changes
-> - some brainstorming and PoCs on future features
+> No generative AI was used to create Quick Info Panel's assets, and AI was not used to develop its core features. AI was used recently
+> as an assistant for builds and CI, documentation, some features and refactoring.
 >
 > Every change is thoroughly reviewed by me.

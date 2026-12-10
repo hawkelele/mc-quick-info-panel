@@ -45,6 +45,6 @@ public class Compass {
     }
 
     public String getIconPath() {
-        return "texture/gui/compass/compass_" + getCurrentFacingCardinalDirection().toLowerCase() + ".png";
+        return "textures/gui/compass/compass_" + getCurrentFacingCardinalDirection().toLowerCase() + ".png";
     }
 }

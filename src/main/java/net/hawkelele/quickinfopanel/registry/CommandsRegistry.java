@@ -3,12 +3,10 @@ package net.hawkelele.quickinfopanel.registry;
 import com.mojang.brigadier.CommandDispatcher;
 import net.hawkelele.quickinfopanel.commands.QipCommands;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 //? if fabric {
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 //?} else {
-/*import net.neoforged.neoforge.event.RegisterCommandsEvent;
+/*import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.HashSet;
@@ -19,7 +17,7 @@ import java.util.Set;
 public class CommandsRegistry {
     @FunctionalInterface
     public interface CommandRegistration {
-        void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext, Commands.CommandSelection selection);
+        <S> void register(CommandDispatcher<S> dispatcher, CommandBuildContext buildContext);
     }
 
     public static final Set<CommandRegistration> COMMANDS = Set.of(
@@ -34,7 +32,7 @@ public class CommandsRegistry {
 
     //? if fabric {
     private static void registerCommand(CommandRegistration command) {
-        CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> command.register(dispatcher, buildContext, selection));
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> command.register(dispatcher, buildContext));
     }
     //?} else {
     /*private static final Set<CommandRegistration> REGISTERED = new HashSet<>();
@@ -48,8 +46,8 @@ public class CommandsRegistry {
         }
     }
 
-    private static void onRegisterCommands(RegisterCommandsEvent event) {
-        REGISTERED.forEach(command -> command.register(event.getDispatcher(), event.getBuildContext(), event.getCommandSelection()));
+    private static void onRegisterCommands(RegisterClientCommandsEvent event) {
+        REGISTERED.forEach(command -> command.register(event.getDispatcher(), event.getBuildContext()));
     }
     *///?}
 }
